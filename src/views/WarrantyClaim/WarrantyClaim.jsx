@@ -638,7 +638,10 @@ const WarrantyClaim = () => {
                     draftData={draftData?.productInformation}
                     draftLoadingStatus={draftLoadingStatus}
                     markSectionAsLoaded={markSectionAsLoaded}
-                    showAllErrors={submitAttempted}
+                    showAllErrors={
+                      submitAttempted ||
+                      !!sectionStatus.productInformation?.isInvalid
+                    }
                   />
                 </div>
 
@@ -658,7 +661,10 @@ const WarrantyClaim = () => {
                         draftData={draftData?.problemDescription}
                         draftLoadingStatus={draftLoadingStatus}
                         markSectionAsLoaded={markSectionAsLoaded}
-                        showAllErrors={submitAttempted}
+                        showAllErrors={
+                          submitAttempted ||
+                          !!sectionStatus.problemDescription?.isInvalid
+                        }
                       />
                     </div>
 
@@ -674,7 +680,10 @@ const WarrantyClaim = () => {
                         draftData={draftData?.requestor}
                         draftLoadingStatus={draftLoadingStatus}
                         markSectionAsLoaded={markSectionAsLoaded}
-                        showAllErrors={submitAttempted}
+                        showAllErrors={
+                          submitAttempted ||
+                          !!sectionStatus.requestor?.isInvalid
+                        }
                       />
                     </div>
 
@@ -690,7 +699,10 @@ const WarrantyClaim = () => {
                         draftData={draftData?.expenses}
                         draftLoadingStatus={draftLoadingStatus}
                         markSectionAsLoaded={markSectionAsLoaded}
-                        showAllErrors={submitAttempted}
+                        showAllErrors={
+                          submitAttempted ||
+                          !!sectionStatus.expenses?.isInvalid
+                        }
                       />
                     </div>
                   </>

@@ -786,7 +786,11 @@ describe("WarrantyClaim", () => {
   });
 
   // -------------------------------------------------------------------
-  // Free-scroll: showAllErrors threading after submit attempt
+  // Free-scroll: showAllErrors threading
+  //
+  // Each section flips its OWN fields to "Required" red the moment its
+  // bar segment turns red — so the bar and the form stay in sync. The
+  // global submit attempt flips them all at once.
   // -------------------------------------------------------------------
   describe("showAllErrors threading", () => {
     it("passes showAllErrors=false to every visible section by default", () => {
@@ -826,6 +830,32 @@ describe("WarrantyClaim", () => {
           );
         },
       );
+    });
+
+    it("only flips the touched section's fields red, not its neighbors", () => {
+      // Simulates the user scrolling past the Problem section without
+      // filling it: the machine sets problemDescription.isInvalid=true,
+      // and that section's fields should now show "Required" — but the
+      // siblings (still untouched) should stay quiet.
+      mockMachineState.context.sectionStatus.productInformation.isValid = true;
+      mockMachineState.context.sectionStatus.problemDescription.isInvalid = true;
+
+      render(
+        <MemoryRouter>
+          <WarrantyClaim />
+        </MemoryRouter>,
+      );
+
+      expect(screen.getByTestId("problem-description")).toHaveAttribute(
+        "data-show-all-errors",
+        "true",
+      );
+      ["product-information", "requestor", "expenses"].forEach((id) => {
+        expect(screen.getByTestId(id)).toHaveAttribute(
+          "data-show-all-errors",
+          "false",
+        );
+      });
     });
   });
 

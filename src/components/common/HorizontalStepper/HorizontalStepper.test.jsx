@@ -85,10 +85,12 @@ describe("HorizontalStepper", () => {
     expect(progressBars[3]).toHaveAttribute("data-value", "0");
   });
 
-  it("applies correct CSS class to progress bars", () => {
+  it("applies the base CSS class to every progress bar", () => {
     render(<HorizontalStepper steps={mockSteps} currentStep={1} />);
     const progressBars = screen.getAllByTestId("modus-wc-progress");
-    expect(progressBars[0]).toHaveClass("horizontal-stepper-progress-bar");
+    progressBars.forEach((bar) => {
+      expect(bar).toHaveClass("horizontal-stepper-progress-bar");
+    });
   });
 
   it("applies correct CSS class to step labels", () => {
@@ -133,6 +135,84 @@ describe("HorizontalStepper", () => {
     const labels = screen.getAllByTestId("modus-wc-typography");
     expect(labels[0]).toHaveAttribute("data-size", "xs");
     expect(labels[0]).toHaveAttribute("data-weight", "semibold");
+  });
+
+  // -------------------------------------------------------------------
+  // Color states: grey (scroll), blue (valid/binary), red (invalid).
+  // The bar color is driven by modifier classes on the Modus progress
+  // element, so each state asserts that exactly the right class is
+  // applied (and the wrong ones are absent).
+  // -------------------------------------------------------------------
+  describe("color state modifiers", () => {
+    it("applies the --scroll grey class while scroll progress is in flight", () => {
+      // Step 0 has scroll progress 60 and is neither valid nor invalid →
+      // it should be in the in-progress (grey) state.
+      const steps = [{ id: "step1", label: "Basic Information" }];
+      render(
+        <HorizontalStepper
+          steps={steps}
+          currentStep={0}
+          progressValues={[60]}
+        />,
+      );
+      const bar = screen.getByTestId("modus-wc-progress");
+      expect(bar).toHaveClass("horizontal-stepper-progress-bar--scroll");
+      expect(bar).not.toHaveClass("horizontal-stepper-progress-bar--valid");
+      expect(bar).not.toHaveClass(
+        "horizontal-stepper-progress-bar--invalid",
+      );
+    });
+
+    it("applies the --valid blue class once the section reports isValid", () => {
+      // step.isValid wins over scroll progress: even with override at 30,
+      // the bar paints blue at 100% because the section is complete.
+      const steps = [{ id: "step1", label: "Basic Information", isValid: true }];
+      render(
+        <HorizontalStepper
+          steps={steps}
+          currentStep={0}
+          progressValues={[30]}
+        />,
+      );
+      const bar = screen.getByTestId("modus-wc-progress");
+      expect(bar).toHaveAttribute("data-value", "100");
+      expect(bar).toHaveClass("horizontal-stepper-progress-bar--valid");
+      expect(bar).not.toHaveClass(
+        "horizontal-stepper-progress-bar--scroll",
+      );
+    });
+
+    it("applies the --invalid red class even if the section is also marked valid", () => {
+      // Belt-and-braces: invalid is the highest-priority state — if the
+      // machine somehow sets both flags, red still wins so the user
+      // doesn't lose the "you skipped this" signal.
+      const steps = [
+        { id: "step1", label: "Basic Information", isValid: true, isInvalid: true },
+      ];
+      render(
+        <HorizontalStepper
+          steps={steps}
+          currentStep={0}
+          progressValues={[40]}
+        />,
+      );
+      const bar = screen.getByTestId("modus-wc-progress");
+      expect(bar).toHaveClass("horizontal-stepper-progress-bar--invalid");
+      expect(bar).not.toHaveClass("horizontal-stepper-progress-bar--valid");
+    });
+
+    it("falls back to the --valid blue class for the legacy currentStep API", () => {
+      // Callers that don't pass scroll progress (the original API) should
+      // still get blue completed bars — we don't want to silently flip
+      // their look to grey.
+      render(<HorizontalStepper steps={mockSteps} currentStep={2} />);
+      const bars = screen.getAllByTestId("modus-wc-progress");
+      expect(bars[0]).toHaveClass("horizontal-stepper-progress-bar--valid");
+      expect(bars[1]).toHaveClass("horizontal-stepper-progress-bar--valid");
+      // Step 3 hasn't been reached → still blue per legacy behavior, but
+      // value is 0 so nothing is actually painted.
+      expect(bars[2]).toHaveAttribute("data-value", "0");
+    });
   });
 
   describe("progressValues override", () => {

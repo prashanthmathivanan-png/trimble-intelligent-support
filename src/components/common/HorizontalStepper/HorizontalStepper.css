@@ -33,13 +33,33 @@
   color: #da212c;
 }
 
-/* Modus Overwrites */
+/* Modus Overwrites
+   Three colors, one per state:
+     - scroll-driven (in-progress):  dark grey  (#464b52)
+     - valid (completed):            Trimble blue (#0063a3)
+     - invalid (skipped/required):   red       (#da212c) on a tinted track
+
+   These rules are written for both ::-webkit-progress-value and
+   ::-moz-progress-bar so the look is consistent across Chromium and
+   Firefox. The base `.horizontal-stepper-progress-bar` no longer paints
+   blue on its own — color is now driven by the state modifier classes
+   added in the JSX. */
+
 modus-wc-progress
-  .modus-wc-progress.horizontal-stepper-progress-bar::-webkit-progress-value {
+  .modus-wc-progress.horizontal-stepper-progress-bar--scroll::-webkit-progress-value {
+  background-color: #464b52;
+}
+modus-wc-progress
+  .modus-wc-progress.horizontal-stepper-progress-bar--scroll::-moz-progress-bar {
+  background-color: #464b52;
+}
+
+modus-wc-progress
+  .modus-wc-progress.horizontal-stepper-progress-bar--valid::-webkit-progress-value {
   background-color: #0063a3;
 }
 modus-wc-progress
-  .modus-wc-progress.horizontal-stepper-progress-bar::-moz-progress-bar {
+  .modus-wc-progress.horizontal-stepper-progress-bar--valid::-moz-progress-bar {
   background-color: #0063a3;
 }
 
