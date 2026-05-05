@@ -1,0 +1,12 @@
+body {
+  margin: 0;
+  padding-top: 0;
+  /* overflow: hidden; */
+}
+
+.center-of-screen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}

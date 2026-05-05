@@ -1,0 +1,18 @@
+@import "../FieldMessageStyles/field-message-styles.css";
+
+/* Modus Overwrites */
+modus-wc-textarea {
+  color: #585c65;
+}
+
+modus-wc-input-label .modus-wc-input-label.modus-wc-input-label-size-md {
+  font-weight: 600;
+  color: #6a6e79;
+  font-size: 0.8rem;
+}
+
+.form-section-textarea-wrapper[data-field-message-type]
+  modus-wc-textarea
+  textarea {
+  border-color: var(--current-field-border-color);
+}

@@ -1,0 +1,67 @@
+# Roll back the live site by repointing root /index.html to a prior versioned release.
+# No rebuild — copies S3 object from /releases/<VERSION>/index.html to /index.html.
+
+name: Rollback S3 release
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment (must match GitHub Environment secrets)"
+        required: true
+        type: choice
+        options:
+          - dev
+          - stg
+          - prod
+      release_version:
+        description: 'Version folder to roll back to (e.g. stg-a1b2c3d)'
+        required: true
+        type: string
+
+concurrency:
+  group: rollback-${{ github.event.inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+
+    steps:
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.IAM_ROLE }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-session-name: GitHubActions-rollback-${{ github.run_id }}
+
+      - name: Verify release exists
+        run: |
+          SRC="s3://${{ secrets.S3_BUCKET_NAME }}/releases/${{ github.event.inputs.release_version }}/index.html"
+          aws s3 ls "$SRC" >/dev/null || { echo "Missing: $SRC"; exit 1; }
+
+      - name: Copy versioned index.html to root
+        run: |
+          BUCKET="${{ secrets.S3_BUCKET_NAME }}"
+          SRC="s3://${BUCKET}/releases/${{ github.event.inputs.release_version }}/index.html"
+          DEST="s3://${BUCKET}/index.html"
+          aws s3 cp "$SRC" "$DEST" \
+            --cache-control "no-cache, no-store, must-revalidate" \
+            --content-type "text/html"
+
+      - name: Invalidate CloudFront (root index only)
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/index.html"
+
+      - name: Rollback summary
+        run: |
+          echo "✅ Rolled back live index.html to release: ${{ github.event.inputs.release_version }}"
+          echo "Environment: ${{ github.event.inputs.environment }}"
+          echo "Source: s3://${{ secrets.S3_BUCKET_NAME }}/releases/${{ github.event.inputs.release_version }}/index.html"

@@ -1,0 +1,48 @@
+.form-section-info-wrapper {
+  min-height: 3.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-section-info-wrapper .form-section-info-label {
+  font-size: 0.8rem;
+  color: #6a6e79;
+}
+
+.form-section-info-text-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-section-info-text-wrapper span {
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: #585c65;
+}
+
+/* Adjacent mode - label and value side by side */
+.form-section-info-adjacent {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: auto;
+}
+
+.form-section-info-adjacent .form-section-info-label-wrapper {
+  flex: 1;
+}
+
+.form-section-info-adjacent .form-section-info-label {
+  font-weight: 400;
+}
+
+.form-section-info-adjacent .form-section-info-text-wrapper {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.form-section-info-adjacent .form-section-info-text-wrapper span {
+  font-weight: 400;
+}

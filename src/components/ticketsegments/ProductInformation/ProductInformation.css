@@ -1,0 +1,67 @@
+.product-information-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  animation: fadeInSlide 0.7s ease;
+}
+
+.product-information-section-search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.product-information-search-card {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1.2rem 1rem 0.2rem 1rem;
+  border: 1px solid #e0e0e0;
+}
+
+.product-information-combined-card {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1rem;
+  border: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  animation: fadeInSlide 0.7s ease;
+}
+
+.product-information-subsection {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-information-subsection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1rem;
+}
+
+.product-information-subsection-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #252a2e;
+  margin: 0;
+}
+
+.product-information-container.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

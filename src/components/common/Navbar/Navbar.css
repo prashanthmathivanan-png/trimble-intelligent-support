@@ -1,0 +1,84 @@
+.navbar-title {
+  color: #0063a3;
+  font-family: "Open Sans", sans-serif;
+  padding-top: 2px;
+  font-size: 24px;
+}
+
+.navbar-wrapper {
+  position: relative;
+  width: 100%;
+  z-index: 10;
+}
+
+.navbar-bg {
+  position: fixed;
+  top: 0;
+  width: 45vw;
+  height: 56px;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.fixed-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 11;
+  background: transparent;
+}
+
+.navbar-layout-slider {
+  border: #e0e1e9 solid 1px;
+  border-radius: 15px;
+  padding: 10px;
+  margin-top: 10px;
+}
+
+/* Modus Overwrites */
+modus-wc-navbar .modus-wc-navbar {
+  border-bottom: 1px solid #e0e1e9;
+}
+
+modus-wc-navbar
+  .modus-wc-navbar
+  [slot="start"]
+  .trimble-logo.modus-wc-btn.modus-wc-btn-borderless.modus-wc-btn-primary {
+  padding-right: 0;
+  margin-right: 0;
+  padding-left: 0;
+}
+
+modus-wc-navbar
+  .modus-wc-navbar
+  [slot="end"]
+  .user-button.modus-wc-btn.modus-wc-btn-borderless.modus-wc-btn-primary {
+  background-color: transparent;
+}
+
+modus-wc-navbar
+  .modus-wc-navbar:not(.trimble-logo)
+  .modus-wc-btn.modus-wc-btn-borderless.modus-wc-btn-primary {
+  background-color: white;
+}
+
+.notification-badge {
+  position: fixed;
+  top: 0.5rem;
+  right: 8rem;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  background-color: #da212c;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.55rem;
+  padding: 0.2rem;
+  z-index: 15;
+  pointer-events: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  font-family: "Open Sans", sans-serif;
+}

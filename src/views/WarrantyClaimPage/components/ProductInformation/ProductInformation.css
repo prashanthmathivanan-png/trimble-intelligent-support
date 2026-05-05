@@ -1,0 +1,68 @@
+.productinformation-formcontent-container {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(40px, 60px) 1fr;
+  column-gap: clamp(0.5rem, 2vw, 1.5rem);
+  row-gap: 0;
+  grid-template-areas: "stepper form";
+}
+
+.productinformation-steppercolumn {
+  grid-area: stepper;
+}
+
+.productinformation-formcolumn {
+  grid-area: form;
+}
+
+.productinformation-content {
+  padding: 0 10px 0 10px;
+  width: 100%;
+}
+
+.product-info-loading {
+  margin-bottom: 10px;
+  padding: 8px;
+  background-color: #f0f8ff;
+  border-radius: 4px;
+  text-align: center;
+  font-style: italic;
+}
+
+.product-info-error {
+  margin-bottom: 10px;
+  padding: 8px;
+  background-color: #fff0f0;
+  border: 1px solid #ffcccb;
+  color: #cc0000;
+  border-radius: 4px;
+}
+
+.product-info-info {
+  margin-bottom: 10px;
+  padding: 8px;
+  background-color: #f0fff0;
+  border: 1px solid #ccffcc;
+  color: #006600;
+  border-radius: 4px;
+}
+
+/* Modus Overwrites */
+.productinformation-formcontent-container input:disabled {
+  opacity: 1;
+  cursor: default !important;
+}
+
+.productinformation-formcontent-container
+  .modus-wc-input:has(> input[disabled]) {
+  background-color: white;
+  color: #585c65;
+  border: none;
+  cursor: default !important;
+}
+
+.productinformation-formcontent-container .modus-wc-select[disabled] {
+  background-color: white;
+  color: transparent;
+  border: none;
+}

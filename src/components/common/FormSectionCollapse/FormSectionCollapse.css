@@ -1,0 +1,32 @@
+/* Modus overwrites */
+modus-wc-collapse {
+  width: 100%;
+}
+
+modus-wc-collapse .modus-wc-collapse {
+  background-color: #ffff;
+  border: 0.15rem solid #f1f1f6;
+  border-radius: 15px;
+  overflow: visible !important;
+}
+
+modus-wc-collapse .modus-wc-collapse .modus-wc-collapse-title {
+  font-weight: bold;
+  font-size: 1rem;
+  border-radius: 15px;
+}
+
+modus-wc-collapse .modus-wc-collapse .modus-wc-collapse-title:focus {
+  color: black;
+}
+
+modus-wc-collapse .modus-wc-collapse .modus-wc-collapse-title:hover {
+  color: black;
+}
+
+modus-wc-collapse
+  .modus-wc-collapse.modus-wc-collapse-arrow.modus-wc-collapse-open
+  .modus-wc-collapse-title {
+  background-color: white;
+  color: black;
+}

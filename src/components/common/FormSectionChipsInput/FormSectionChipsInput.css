@@ -1,0 +1,75 @@
+.chips-input-field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.chips-input-label {
+  font-weight: 600;
+  color: #6a6e79;
+  font-size: 0.8rem;
+  margin-bottom: 0.25rem;
+}
+
+.chips-input-required {
+  color: #da212c;
+  margin-left: 0.125rem;
+}
+
+.chips-input-container {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  border: 1px solid #585c65;
+  border-radius: 8px;
+  padding: 0.25rem 2rem 0.25rem 0.5rem;
+  background: #fff;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.15s ease;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.chips-input-container:hover:not(.disabled) {
+  border-color: #0063a3;
+}
+
+.chips-input-container:focus:not(.disabled) {
+  border-color: #0063a3;
+  outline: none;
+  box-shadow: 0 0 0 1px #0063a3;
+}
+
+.chips-input-container.disabled {
+  background: #f1f1f6;
+  border-color: #b7b9c3;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.chips-input-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.chips-input-placeholder {
+  color: #90939f;
+  font-size: 0.8rem;
+  user-select: none;
+}
+
+.chips-input-search-icon {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #6a6e79;
+  flex-shrink: 0;
+}

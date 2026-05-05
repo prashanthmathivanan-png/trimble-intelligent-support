@@ -1,0 +1,94 @@
+.cases-table-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+/* Modus Overwrites */
+.modus-wc-table {
+  border: 0;
+}
+
+.modus-wc-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: #ffffff;
+}
+
+.modus-wc-table.modus-wc-table.modus-wc-table-density-comfortable tr {
+  border-top: 0;
+}
+
+.modus-wc-table.modus-wc-table.modus-wc-table-density-comfortable th,
+.modus-wc-table.modus-wc-table.modus-wc-table-density-comfortable td {
+  border-top: 0;
+  border-right: 0;
+}
+
+.modus-wc-table.modus-wc-table.modus-wc-table-density-comfortable
+  th:first-child,
+.modus-wc-table.modus-wc-table.modus-wc-table-density-comfortable
+  td:first-child {
+  border-left: 0;
+}
+
+.modus-wc-table.modus-wc-table.modus-wc-table-density-comfortable th {
+  color: black;
+  padding: 0.85rem 0.8rem;
+}
+
+.modus-wc-table.modus-wc-table.modus-wc-table-density-comfortable td {
+  color: #171c1e;
+  padding: 0.475rem 0.8rem;
+}
+
+.modus-table-fullwidth {
+  width: 100%;
+}
+
+.modus-wc-badge-success {
+  background-color: #e0eccfcc;
+}
+
+.modus-wc-badge-error {
+  background-color: #fbd4d7cc;
+}
+
+.modus-wc-badge-primary {
+  background-color: #dcedf980;
+  border-color: #dcedf980;
+}
+
+.modus-wc-badge-warning {
+  background-color: #fff5e4;
+}
+
+modus-wc-badge .modus-wc-badge.modus-wc-badge-counter {
+  color: black;
+  width: 100%;
+}
+
+modus-wc-table {
+  width: 100%;
+}
+
+.cases-table-wrapper .table-container,
+.cases-table-wrapper .modus-wc-overflow-x-auto {
+  overflow: visible;
+}
+
+.cases-table-wrapper modus-wc-table,
+.cases-table-wrapper .modus-wc-table {
+  overflow: visible;
+  position: relative;
+}
+
+modus-wc-progress.modus-wc-progress-container .modus-wc-progress {
+  color: #252a2e;
+}
+
+.cases-table-search modus-wc-text-input {
+  width: 25%;
+}

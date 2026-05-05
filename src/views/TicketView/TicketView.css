@@ -1,0 +1,115 @@
+.ticket-view-container {
+  padding: 6.5rem 3.25rem 1rem 3.25rem;
+  min-height: 100vh;
+  max-height: 100vh;
+  overflow-y: scroll;
+  scrollbar-width: none;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ticket-view-container-load-and-error {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.ticket-view-content {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 4.4fr 2.8fr 2.8fr;
+  gap: 1.5rem;
+}
+
+.ticket-view-grid {
+  display: grid;
+  grid-template-columns: 4.4fr 2.8fr 2.8fr;
+  gap: 1.5rem;
+  align-items: start;
+  width: 100%;
+  box-sizing: border-box;
+  transition: grid-template-columns 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ticket-view-grid.email-expanded {
+  grid-template-columns: 0fr 0fr 1fr;
+  gap: 0;
+}
+
+.ticket-column {
+  min-height: 20rem;
+  max-height: 80vh;
+  overflow-y: scroll;
+  scrollbar-width: none;
+  max-width: 100%;
+  transition:
+    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    max-width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    min-width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ticket-column::-webkit-scrollbar {
+  display: none;
+}
+
+.ticket-column.hidden {
+  opacity: 0;
+  transform: scale(0.95);
+  max-width: 0;
+  min-width: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ticket-column.expanded-email-column {
+  max-height: 85vh;
+  animation: expandScale 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes expandScale {
+  from {
+    opacity: 0.8;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.case-title {
+  grid-column: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.case-title-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.case-title-content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.status-badge {
+  background-color: #dcedf980;
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  min-height: 1.5rem;
+  height: 1.5rem;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

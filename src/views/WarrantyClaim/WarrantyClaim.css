@@ -1,0 +1,139 @@
+.warranty-claim-layout {
+  display: flex;
+  justify-content: center;
+  transition: justify-content 0.3s ease;
+  min-height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.warranty-claim-layout.split-view {
+  justify-content: flex-start;
+}
+
+.warranty-claim-container {
+  flex: 0 0 50%;
+  max-width: 50%;
+  padding: 6.5rem 2rem 3.1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  transition:
+    flex 0.3s ease,
+    max-width 0.3s ease,
+    transform 0.3s ease;
+  gap: 1rem;
+}
+
+.warranty-claim-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  animation: fadeInSlide 0.3s ease;
+}
+
+.warranty-claim-stepper-container {
+  animation: fadeInSlide 0.5s ease;
+}
+
+.warranty-claim-header-title {
+  font-size: 1.5rem;
+}
+
+.warranty-claim-status {
+  font-size: 0.875rem;
+  color: #757575;
+  font-weight: 400;
+}
+
+.warranty-claim-section {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.disabled-section-message {
+  position: absolute;
+  color: #ab1f26;
+  top: 0.5rem;
+  right: 0;
+  z-index: 2;
+  animation: fadeInSlide 0.7s ease;
+}
+
+/* Main content area */
+.warranty-claim-main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+/* Modal panel - slides in from right, parallel to container */
+.warranty-claim-modal-panel {
+  flex: 0 0 50%;
+  padding: 6.5rem 1.5rem 1.5rem 0.5rem;
+  max-width: 50%;
+  overflow: hidden;
+  box-sizing: border-box;
+  animation: slideInRight 0.3s ease;
+}
+
+/* Step content wrapper */
+.step-content-wrapper {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-bottom: 1rem;
+}
+
+/* Placeholder for components not yet implemented */
+.placeholder-component {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 3rem;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.placeholder-component h2 {
+  font-size: 1.5rem;
+  color: #252a2e;
+  margin: 0 0 1rem 0;
+}
+
+.placeholder-component p {
+  color: #757575;
+  font-size: 1rem;
+}
+
+/* Animations */
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.step-content-wrapper {
+  animation: fadeInSlide 0.4s ease-out;
+}

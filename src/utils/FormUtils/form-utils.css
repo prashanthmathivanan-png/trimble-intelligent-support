@@ -1,0 +1,60 @@
+/* Form Utilities CSS */
+
+/* Grid Layout Variables */
+:root {
+  --form-fields-per-row: 3; /* Default value, can be overridden */
+  --form-grid-columns: repeat(var(--form-fields-per-row), 1fr);
+}
+
+/* Common form grid styles */
+.form-grid {
+  display: grid;
+  grid-template-columns: var(--form-grid-columns);
+  row-gap: 15px;
+  column-gap: 15px;
+  margin-bottom: 1.8rem;
+}
+
+.form-grid.with-extra-gap {
+  margin-bottom: 30px;
+}
+
+/* Field wrapper styles - for error messages */
+.field-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.field-wrapper modus-wc-input-feedback {
+  margin-top: 4px;
+}
+
+.form-field {
+  width: 100%;
+}
+
+.form-field.full-width {
+  grid-column: 1 / -1; /* Span all columns */
+  width: 100%;
+}
+
+.field-message-container {
+  position: relative;
+}
+
+.field-message-wrapper {
+  position: absolute;
+}
+/* Checkbox Container Styles */
+.checkbox-container {
+  display: flex;
+  align-items: center;
+  margin-top: 1.9rem;
+  gap: 8px;
+}
+
+/* Tooltip styling for checkbox */
+.checkbox-container modus-tooltip {
+  cursor: pointer;
+}

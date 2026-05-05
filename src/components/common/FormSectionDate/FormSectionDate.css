@@ -1,0 +1,46 @@
+@import "../FieldMessageStyles/field-message-styles.css";
+
+.form-section-date-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+/* Modus Overwrites */
+modus-wc-date
+  modus-wc-input-label
+  .modus-wc-input-label.modus-wc-input-label-size-sm {
+  font-weight: 600;
+  border-radius: 0.25rem;
+  padding-bottom: 8px;
+  color: #6a6e79;
+}
+
+modus-wc-date .modus-wc-date-input {
+  font-size: 0.8rem;
+  color: #585c65;
+  border-color: #585c65;
+}
+
+.form-section-date-wrapper[data-field-message-type]
+  modus-wc-date
+  .modus-wc-date-input {
+  border-color: var(--current-field-border-color);
+}
+
+modus-wc-date .date-input-container .calendar-icon-button {
+  right: 0.8rem;
+}
+
+modus-wc-date .date-input-container .calendar-icon-button modus-wc-icon i {
+  font-size: 1rem;
+}
+
+.form-section-date-wrapper .modus-wc-input-disabled,
+.modus-wc-input:disabled,
+.modus-wc-input:has(> input[disabled]),
+.modus-wc-input[disabled] {
+  background-color: #f1f1f6;
+  border-color: #f1f1f6;
+  opacity: 1;
+}

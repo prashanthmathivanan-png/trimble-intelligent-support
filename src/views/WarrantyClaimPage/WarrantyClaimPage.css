@@ -1,0 +1,85 @@
+.warrantyclaimpage-container {
+  padding: 6rem 3.6rem 3.6rem 3.8rem;
+  min-height: 100vh;
+  max-height: 100vh;
+  position: relative;
+  overflow-y: scroll;
+  scrollbar-width: none;
+  width: 100%;
+  box-sizing: border-box;
+  scroll-snap-type: none;
+}
+
+.warrantyclaimpage-container.snap-enabled {
+  scroll-snap-type: y proximity;
+}
+
+.warrantyclaimpage-form-column {
+  display: flex;
+  flex-direction: column;
+  scroll-behavior: smooth;
+}
+
+/* Sticky progress bar that sits between the page header and the form sections.
+   Sticks to the top of the scroll container as the user scrolls down. */
+.warrantyclaimpage-progress-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #ffffff;
+  margin: 0 -3.6rem 0.5rem -3.8rem;
+  padding: 0 3.8rem;
+  /* Soft shadow when stuck so it visually separates from the form below. */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+.warrantyclaimpage-header,
+.form-section {
+  opacity: 1;
+  animation: fadeInUp 0.6s ease-out backwards;
+  animation-delay: calc(var(--animation-order, 0) * 0.3s + 0.1s);
+}
+
+.form-section {
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
+  /* Allow ~5rem of breathing room above each section when scrolled-to, so the
+     sticky progress bar doesn't overlap the section header. */
+  scroll-margin-top: 5rem;
+}
+
+.warrantyclaimpage-header {
+  --animation-order: 0;
+}
+.form-section:nth-child(1) {
+  --animation-order: 1;
+}
+.form-section:nth-child(2) {
+  --animation-order: 2;
+}
+.form-section:nth-child(3) {
+  --animation-order: 3;
+}
+.form-section:nth-child(4) {
+  --animation-order: 4;
+}
+.form-section:nth-child(5) {
+  --animation-order: 5;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Modus Overwrites */
+modus-wc-typography.warrantyclaimpage-header-text .modus-wc-text-2xl {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}

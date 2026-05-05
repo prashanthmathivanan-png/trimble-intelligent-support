@@ -1,0 +1,53 @@
+/* Parts Summary Specific Styles */
+
+/* Bill-like breakdown styles */
+.parts-summary-breakdown {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Table styles - borderless */
+.parts-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.parts-summary-table thead th {
+  padding: 0.3rem 0.8rem 0.8rem 0.6rem;
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #252a2e;
+  border: none;
+}
+
+.parts-summary-table tbody td {
+  padding: 0 0.8rem 0 0.6rem;
+  font-size: 0.875rem;
+  border: none;
+}
+
+.parts-summary-table-value {
+  display: flex;
+  justify-content: space-between;
+  color: #252a2e;
+}
+
+/* First two columns (empty) - minimal width */
+.parts-summary-table th:nth-child(1),
+.parts-summary-table td:nth-child(1),
+.parts-summary-table th:nth-child(2),
+.parts-summary-table td:nth-child(2) {
+  width: 18%;
+}
+
+/* Remaining columns - equal width */
+.parts-summary-table th:nth-child(3),
+.parts-summary-table td:nth-child(3),
+.parts-summary-table th:nth-child(4),
+.parts-summary-table td:nth-child(4),
+.parts-summary-table th:nth-child(5),
+.parts-summary-table td:nth-child(5) {
+  width: 25%;
+}

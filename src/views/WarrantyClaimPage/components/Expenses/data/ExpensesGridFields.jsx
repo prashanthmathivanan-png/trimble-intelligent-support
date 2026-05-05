@@ -1,0 +1,153 @@
+// Static field definitions - event handlers and dynamic data will be attached in the component
+export const expensesGridFields = [
+  // Row 1 - Parts and Accessories Table
+  {
+    id: "partsTable",
+    type: "tablewizard",
+    required: true,
+    fullWidth: true,
+    addButtonText: "Add Parts",
+    showAddButton: true,
+    showRowNumbers: true,
+    allowDelete: true,
+    alwaysEditable: true, // Inline editing always enabled
+    minRows: 0,
+    maxRows: null,
+    useModal: true,
+    customClass: "expenses-parts-table",
+  },
+  // Row 2 - Other Charges Table
+  {
+    id: "chargesTable",
+    type: "tablewizard",
+    required: false,
+    fullWidth: true,
+    addButtonText: "Add Other Charges",
+    showAddButton: true,
+    showRowNumbers: true,
+    allowDelete: true,
+    alwaysEditable: true, // Inline editing always enabled
+    minRows: 0,
+    maxRows: 10,
+    useModal: false,
+    customClass: "expenses-charges-table",
+  },
+  // Row 3 - Labor Table
+  {
+    id: "laborTable",
+    type: "tablewizard",
+    required: false,
+    fullWidth: true,
+    showAddButton: false,
+    columns: [
+      {
+        accessor: "requestedLabourHours",
+        header: "Requested Labour Hours",
+        width: "150px",
+        editable: true,
+        inputType: "number",
+        placeholder: "Max. Labour Hours: 4.50",
+      },
+      {
+        accessor: "actualLabourHours",
+        header: "Actual Labour Hours",
+        width: "150px",
+        cellClass: "table-wizard-actions-cell-align-right",
+        editable: false,
+        inputType: "number",
+      },
+      {
+        accessor: "labourChargePerHour",
+        header: "Labour Charge Per Hour",
+        width: "150px",
+        cellClass: "table-wizard-actions-cell-align-right",
+        editable: false,
+        inputType: "number",
+      },
+      {
+        accessor: "adjustedHours",
+        header: "Adjusted Hours",
+        width: "150px",
+        cellClass: "table-wizard-actions-cell-align-right",
+        editable: false,
+        inputType: "number",
+      },
+      {
+        accessor: "adjustedAmount",
+        header: "Adjusted Amount",
+        width: "150px",
+        cellClass: "table-wizard-actions-cell-align-right",
+        editable: false,
+        inputType: "number",
+      },
+    ],
+    data: [
+      {
+        id: "labor1",
+        requestedLabourHours: "",
+        actualLabourHours: 0,
+        labourChargePerHour: 0,
+        adjustedHours: 0,
+        adjustedAmount: 0,
+      },
+    ],
+    showRowNumbers: false,
+    allowDelete: false,
+    alwaysEditable: true,
+    customClass: "expenses-labor-table",
+  },
+  // Row 4 - Account Summary
+  {
+    id: "accountSummary",
+    type: "tablewizard",
+    required: true,
+    fullWidth: true,
+    customClass: "expenses-account-summary",
+    showAddButton: false,
+    showRowNumbers: false,
+    allowDelete: false,
+    alwaysEditable: false,
+    showColumnHeaders: false,
+    tableTitle: "Account Summary (€)",
+    tableTitleClass: "expenses-account-summary-title",
+    columns: [
+      {
+        accessor: "itemName",
+        header: "Name",
+        width: "150px",
+        editable: false,
+        cellClass: "table-wizard-actions-cell-align-left",
+      },
+      {
+        accessor: "itemValue",
+        header: "Value",
+        width: "150px",
+        editable: false,
+        cellClass: "table-wizard-actions-cell-align-right",
+      },
+    ],
+    data: [
+      {
+        id: "accountSummary1",
+        itemName: "Parts and Accessories - Total Amount",
+        itemValue: "0.00",
+      },
+      {
+        id: "accountSummary2",
+        itemName: "Total Labour Amount",
+        itemValue: "0.00",
+      },
+      {
+        id: "accountSummary3",
+        itemName: "Total Other Amount",
+        itemValue: "0.00",
+      },
+      {
+        id: "accountSummary4",
+        itemName: "Total Amount",
+        itemValue: "0.00",
+        cellClass: "table-wizard-bold-row",
+      },
+    ],
+  },
+];

@@ -1,0 +1,20 @@
+#blocked-product-modal .modus-wc-modal-box {
+  min-width: 442px !important;
+  max-width: 442px !important;
+  height: 312px !important;
+  padding: 24px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#blocked-product-modal .modus-wc-modal-header > span {
+  padding: 0 1rem;
+}
+
+.blocked-product-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}

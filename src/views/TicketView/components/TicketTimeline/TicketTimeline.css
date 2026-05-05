@@ -1,0 +1,38 @@
+.ticket-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 45rem;
+  transition:
+    height 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ticket-timeline.expanded {
+  height: 80vh;
+}
+
+.ticket-timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ticket-timeline-content {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e0e1e9;
+  padding: 1rem;
+  border-radius: 1rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+  flex: 1;
+  transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ticket-timeline.expanded .ticket-timeline-content {
+  padding: 1.5rem;
+  scrollbar-width: none;
+}

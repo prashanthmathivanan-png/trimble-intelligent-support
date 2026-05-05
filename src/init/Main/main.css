@@ -1,0 +1,10 @@
+@import "@trimble-oss/moduswebcomponents/modus-wc-styles.css";
+
+:root {
+  --font-family: "Open Sans", sans-serif;
+}
+
+/* Modus Overwrites */
+:root {
+  --modus-wc-spacing-2xl: 1rem;
+}

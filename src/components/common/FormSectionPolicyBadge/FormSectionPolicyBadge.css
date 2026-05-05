@@ -1,0 +1,93 @@
+@import "../FieldMessageStyles/field-message-styles.css";
+
+.form-section-policy-badge-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.policy-badge-label {
+  font-weight: 600;
+  color: #6a6e79;
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.policy-badge-container {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px solid #e0e0e0;
+}
+
+.policy-badge-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.policy-badge-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.policy-badge-icon {
+  flex-shrink: 0;
+}
+
+.policy-badge-title {
+  color: #252a2e;
+}
+
+.policy-badge-title strong {
+  font-weight: 700;
+}
+
+.policy-badge-description {
+  color: #6a6e79;
+}
+
+/* Badge type variants */
+/* Factory Warranty */
+.policy-badge-factory_warranty .policy-badge-title {
+  color: #006638;
+}
+
+.policy-badge-factory_warranty modus-wc-icon {
+  color: #006638;
+}
+
+/* Tech Assurance */
+.policy-badge-tech_assurance .policy-badge-title {
+  color: #0063a3;
+}
+
+.policy-badge-tech_assurance modus-wc-icon {
+  color: #0063a3;
+}
+
+/* Trimble Protection Plan */
+.policy-badge-trimble_protection_plan .policy-badge-title {
+  color: #0063a3;
+}
+
+.policy-badge-trimble_protection_plan modus-wc-icon {
+  color: #0063a3;
+}
+
+/* No Policy */
+.policy-badge-no_policy .policy-badge-title {
+  color: #fbad26;
+}
+
+.policy-badge-no_policy modus-wc-icon {
+  color: #fbad26;
+}

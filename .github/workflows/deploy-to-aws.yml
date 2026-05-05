@@ -1,0 +1,115 @@
+# GitHub Actions workflow for deploying React app to AWS S3 + CloudFront
+# Supports manual deployment to dev, stg, or prod environments
+# Automatically deploys to dev on push to develop branch
+# Automatically deploys to stg on push to release/** branches
+
+name: Deploy to AWS S3 + CloudFront
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment to deploy to"
+        required: true
+        type: choice
+        options:
+          - dev
+          - stg
+          - prod
+  push:
+    branches:
+      - develop
+      - release
+
+concurrency:
+  group: deploy-${{ github.event.inputs.environment || (github.ref == 'refs/heads/release' && 'stg' || 'dev') }}
+  cancel-in-progress: false
+
+permissions:
+  id-token: write # Required for OIDC authentication with AWS
+  contents: read # Required for actions/checkout
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || (github.ref == 'refs/heads/release' && 'stg' || 'dev') }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20.x"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set release version
+        run: |
+          DEPLOY_ENV="${{ github.event.inputs.environment || (github.ref == 'refs/heads/release' && 'stg' || 'dev') }}"
+          SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+          VERSION="${DEPLOY_ENV}-${SHORT_SHA}"
+          echo "DEPLOY_ENV=${DEPLOY_ENV}" >> "$GITHUB_ENV"
+          echo "RELEASE_VERSION=${VERSION}" >> "$GITHUB_ENV"
+          echo "Release: ${VERSION} (assets under /releases/${VERSION}/)"
+
+      - name: Build application
+        run: npm run build -- --base "/releases/${{ env.RELEASE_VERSION }}/"
+        env:
+          VITE_API_ACCOUNT_MANAGEMENT_URL: ${{ secrets.VITE_API_ACCOUNT_MANAGEMENT_URL }}
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+          VITE_APP_BASE: ${{ secrets.VITE_APP_BASE }}
+          VITE_CLIENT_ID: ${{ secrets.VITE_CLIENT_ID }}
+          VITE_TID_URL_BASE: ${{ secrets.VITE_TID_URL_BASE }}
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.IAM_ROLE }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-session-name: GitHubActions-${{ github.run_id }}
+
+      - name: Sync versioned release to S3
+        run: |
+          BUCKET="${{ secrets.S3_BUCKET_NAME }}"
+          DEST="s3://${BUCKET}/releases/${{ env.RELEASE_VERSION }}/"
+
+          # Immutable hashed assets (never rely on overwrites; each VERSION is a new prefix)
+          aws s3 sync ./dist "${DEST}" \
+            --delete \
+            --cache-control "public, max-age=31536000, immutable" \
+            --exclude "index.html" \
+            --exclude "*.html"
+
+          # HTML under the release prefix (kept for audit / rollback copy source)
+          aws s3 sync ./dist "${DEST}" \
+            --cache-control "no-cache, no-store, must-revalidate" \
+            --content-type "text/html" \
+            --exclude "*" \
+            --include "*.html"
+
+          # Active pointer: site root (browser URL stays /; no full CDN invalidation)
+          aws s3 cp ./dist/index.html "s3://${BUCKET}/index.html" \
+            --cache-control "no-cache, no-store, must-revalidate" \
+            --content-type "text/html"
+
+      - name: Invalidate CloudFront (root index only)
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/index.html"
+
+      - name: Deployment summary
+        run: |
+          echo "✅ Deployment successful!"
+          echo "Trigger: ${{ github.event_name }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Environment: ${{ github.event.inputs.environment || (github.ref == 'refs/heads/release' && 'stg' || 'dev') }}"
+          echo "Release version: ${{ env.RELEASE_VERSION }}"
+          echo "S3 versioned path: s3://${{ secrets.S3_BUCKET_NAME }}/releases/${{ env.RELEASE_VERSION }}/"
+          echo "S3 Bucket: ${{ secrets.S3_BUCKET_NAME }}"
+          echo "CloudFront Distribution: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}"
+          echo "Deployed at: $(date -u +'%Y-%m-%d %H:%M:%S UTC')"

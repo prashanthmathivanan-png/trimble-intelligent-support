@@ -1,0 +1,33 @@
+/* Account Summary */
+.expenses-account-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.expenses-account-summary .table-wizard-text-size {
+  color: #6a6e79;
+}
+
+.expenses-account-summary-box {
+  border: 0.15rem solid #f1f1f6;
+  border-radius: 0.6rem;
+  padding: 1rem;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.expenses-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.875rem;
+  color: #252a2e;
+}
+
+.expenses-summary-total {
+  font-weight: 600;
+}

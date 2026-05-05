@@ -1,0 +1,52 @@
+.filter-dropdown-overlay {
+  background-color: transparent;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+}
+
+.filter-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: white;
+  border: 1px solid #e0e1e9;
+  box-shadow:
+    0px 2px 4px -2px #0000001a,
+    0px 4px 6px -1px #0000001a;
+  min-width: 15rem;
+  max-width: 20rem;
+  z-index: 1000;
+  border-radius: 1rem;
+}
+
+.filter-dropdown-content {
+  max-height: 30rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 0.25rem;
+}
+
+.filter-section-title {
+  padding: 0.25rem 0.5rem;
+}
+
+.filter-options {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-option {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+}
+
+.filter-option .modus-wc-checkbox:checked {
+  --chkbg: #0063a3;
+  border-radius: 0.25rem;
+}

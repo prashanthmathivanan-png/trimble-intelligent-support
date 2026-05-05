@@ -1,0 +1,41 @@
+/* Parts Summary Specific Styles */
+
+/* Bill-like breakdown styles */
+.parts-summary-breakdown {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Table styles - borderless */
+.parts-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.parts-summary-table thead th {
+  padding: 0.3rem 0.8rem 0.8rem 0.6rem;
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #252a2e;
+  border: none;
+}
+
+.parts-summary-table tbody td {
+  padding: 0 0.8rem 0 0.6em;
+  font-size: 0.875rem;
+  border: none;
+  vertical-align: top;
+}
+
+.parts-summary-table-value {
+  display: flex;
+  justify-content: space-between;
+  color: #252a2e;
+}
+
+.parts-summary-table-total-amount {
+  font-weight: 600;
+  color: #252a2e;
+}

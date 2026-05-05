@@ -1,0 +1,79 @@
+@import "../FieldMessageStyles/field-message-styles.css";
+
+.form-section-input-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.form-section-input-wrapper modus-wc-text-input {
+  position: relative;
+}
+
+.form-section-input-wrapper:has(modus-wc-icon[slot="icon"])
+  modus-wc-text-input
+  .modus-wc-input
+  input,
+.form-section-input-wrapper:has(modus-wc-loader[slot="icon"])
+  modus-wc-text-input
+  .modus-wc-input
+  input {
+  padding-right: 1.8rem !important;
+}
+
+.form-section-input-wrapper modus-wc-icon[slot="icon"] {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.5rem;
+  top: auto;
+  transform: none;
+  z-index: 2;
+}
+
+.form-section-input-wrapper modus-wc-icon[slot="icon"] {
+  pointer-events: none;
+}
+
+.form-section-input-wrapper modus-wc-icon[slot="icon"].clickable-icon {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.form-section-input-wrapper modus-wc-icon[slot="icon"].clickable-icon:hover {
+  opacity: 0.7;
+}
+
+.form-section-input-wrapper modus-wc-loader[slot="icon"] {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.2rem;
+  top: auto;
+  z-index: 3;
+}
+
+/* Modus Overwrites */
+modus-wc-text-input .modus-wc-input-label {
+  font-weight: 600;
+  color: #6a6e79;
+}
+
+modus-wc-text-input .modus-wc-input-label.modus-wc-input-label-size-sm {
+  font-size: 0.8rem;
+}
+
+modus-wc-text-input .modus-wc-input input {
+  font-size: 0.8rem;
+  color: #585c65;
+}
+
+.form-section-input-wrapper
+  modus-wc-text-input
+  .modus-wc-input:has(> input:not([disabled])) {
+  border-color: #585c65;
+}
+
+.form-section-input-wrapper[data-field-message-type]
+  modus-wc-text-input
+  .modus-wc-input {
+  border-color: var(--current-field-border-color);
+}

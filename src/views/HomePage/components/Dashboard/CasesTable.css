@@ -1,0 +1,129 @@
+.cases-table-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  position: relative;
+  z-index: 3;
+  min-height: calc(100vh - 6.5rem);
+}
+
+.cases-table-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: calc(100vh - 10rem);
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  transition: opacity 0.2s ease;
+  z-index: 1;
+}
+
+.cases-table-content::-webkit-scrollbar {
+  display: none;
+}
+
+.cases-table-content.scroll-disabled {
+  overflow-y: hidden;
+  pointer-events: none;
+}
+
+.cases-table-content.scroll-disabled * {
+  pointer-events: auto;
+}
+
+.cases-table-loading,
+.cases-table-error {
+  width: 100%;
+  padding: 2rem;
+  text-align: center;
+}
+
+.cases-table-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cases-table-error button {
+  padding: 0.5rem 1rem;
+  background-color: #0063a3;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.cases-table-error button:hover {
+  background-color: #004f82;
+}
+
+.cases-table-edge-hint {
+  text-align: center;
+  padding: 0.75rem;
+  user-select: none;
+  pointer-events: none;
+}
+
+.cases-table-edge-hint-top {
+  padding-top: 0.5rem;
+}
+
+.cases-table-edge-hint-bottom {
+  padding-bottom: 0.5rem;
+}
+
+.cases-table-loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: fadeIn 0.2s ease-in;
+}
+
+.cases-table-loading-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  animation: scaleIn 0.3s ease-out;
+}
+
+.cases-table-content table tbody tr {
+  animation: fadeInRow 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 0.9;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInRow {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

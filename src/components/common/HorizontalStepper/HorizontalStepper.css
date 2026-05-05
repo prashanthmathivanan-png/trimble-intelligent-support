@@ -1,0 +1,25 @@
+.horizontal-stepper {
+  display: flex;
+  gap: 1rem;
+}
+
+.horizontal-stepper-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.horizontal-stepper-description {
+  color: #6a6e79;
+}
+
+/* Modus Overwrites */
+modus-wc-progress
+  .modus-wc-progress.horizontal-stepper-progress-bar::-webkit-progress-value {
+  background-color: #0063a3;
+}
+modus-wc-progress
+  .modus-wc-progress.horizontal-stepper-progress-bar::-moz-progress-bar {
+  background-color: #0063a3;
+}
