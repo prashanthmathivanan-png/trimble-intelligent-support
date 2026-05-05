@@ -29,6 +29,7 @@ const ProductInformation = ({
   draftData,
   draftLoadingStatus,
   markSectionAsLoaded,
+  showAllErrors = false,
 }) => {
   // Initialize form values from machine state if available
   const savedData = machineState?.context?.formData?.productInformation || {};
@@ -84,6 +85,7 @@ const ProductInformation = ({
     section: "productInformation",
     send,
     formValues,
+    showAllErrors,
     additionalData: {
       partNumberOptions: partNumberOptions,
     },

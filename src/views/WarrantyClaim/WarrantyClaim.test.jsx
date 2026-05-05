@@ -73,6 +73,8 @@ let mockMachineState = {
       customer: {},
       expenses: {},
     },
+    submitAttempted: false,
+    touched: {},
     ui: {
       activeModal: null,
       modalData: {},
@@ -97,6 +99,12 @@ vi.mock("../../components/common/HorizontalStepper/HorizontalStepper", () => ({
       data-testid="horizontal-stepper"
       data-current-step={currentStep}
       data-progress-values={JSON.stringify(progressValues ?? [])}
+      data-invalid-steps={JSON.stringify(
+        steps.map((s) => Boolean(s.isInvalid)),
+      )}
+      data-disabled-steps={JSON.stringify(
+        steps.map((s) => Boolean(s.isDisabled)),
+      )}
     >
       {steps.map((step, index) => (
         <button
@@ -153,8 +161,12 @@ vi.mock("../../components/common/StepNavigation/StepNavigation", () => ({
 vi.mock(
   "../../components/ticketsegments/ProductInformation/ProductInformation",
   () => ({
-    default: ({ send, isDisabled, machineState }) => (
-      <div data-testid="product-information" data-disabled={isDisabled}>
+    default: ({ send, isDisabled, machineState, showAllErrors }) => (
+      <div
+        data-testid="product-information"
+        data-disabled={isDisabled}
+        data-show-all-errors={String(Boolean(showAllErrors))}
+      >
         Product Information
       </div>
     ),
@@ -164,8 +176,12 @@ vi.mock(
 vi.mock(
   "../../components/ticketsegments/ProblemDescription/ProblemDescription",
   () => ({
-    default: ({ send, isDisabled, machineState }) => (
-      <div data-testid="problem-description" data-disabled={isDisabled}>
+    default: ({ send, isDisabled, machineState, showAllErrors }) => (
+      <div
+        data-testid="problem-description"
+        data-disabled={isDisabled}
+        data-show-all-errors={String(Boolean(showAllErrors))}
+      >
         Problem Description
       </div>
     ),
@@ -173,16 +189,24 @@ vi.mock(
 );
 
 vi.mock("../../components/ticketsegments/Requestor/Requestor", () => ({
-  default: ({ send, isDisabled, machineState }) => (
-    <div data-testid="requestor" data-disabled={isDisabled}>
+  default: ({ send, isDisabled, machineState, showAllErrors }) => (
+    <div
+      data-testid="requestor"
+      data-disabled={isDisabled}
+      data-show-all-errors={String(Boolean(showAllErrors))}
+    >
       Requestor
     </div>
   ),
 }));
 
 vi.mock("../../components/ticketsegments/Expenses/Expenses", () => ({
-  default: ({ send, isDisabled, machineState }) => (
-    <div data-testid="expenses" data-disabled={isDisabled}>
+  default: ({ send, isDisabled, machineState, showAllErrors }) => (
+    <div
+      data-testid="expenses"
+      data-disabled={isDisabled}
+      data-show-all-errors={String(Boolean(showAllErrors))}
+    >
       Expenses
     </div>
   ),
@@ -270,8 +294,20 @@ vi.mock("@trimble-oss/moduswebcomponents-react", () => ({
 describe("WarrantyClaim", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Reset mock state
+    // Reset mock state — the WarrantyClaim component reads these on every
+    // render so leaks here cause hard-to-debug flakes in other tests.
     mockMachineState.context.ui.activeModal = null;
+    mockMachineState.context.submitAttempted = false;
+    mockMachineState.context.touched = {};
+    Object.values(mockMachineState.context.sectionStatus).forEach((s) => {
+      s.isInvalid = false;
+    });
+    // Reset the gating defaults so an earlier test toggling isDisabled
+    // can't bleed into the next one.
+    mockMachineState.context.sectionStatus.productInformation.isDisabled = false;
+    mockMachineState.context.sectionStatus.problemDescription.isDisabled = true;
+    mockMachineState.context.sectionStatus.requestor.isDisabled = true;
+    mockMachineState.context.sectionStatus.expenses.isDisabled = true;
     mockMachineState.context.sectionStatus.productInformation.isValid = false;
   });
 
@@ -680,6 +716,142 @@ describe("WarrantyClaim", () => {
       await flushFrame();
       progress = readProgress();
       expect(progress[1]).toBe(0);
+    });
+
+    it("dispatches SECTION_TOUCHED once the user scrolls into an enabled section", async () => {
+      // Simulate the state the real machine would produce after the user
+      // fills serial+part numbers: section 1 valid, section 2 unlocked,
+      // sections 3+4 still grey because problemDescription isn't valid.
+      mockMachineState.context.sectionStatus.productInformation.isValid = true;
+      mockMachineState.context.sectionStatus.problemDescription.isDisabled = false;
+      mockMachineState.context.sectionStatus.requestor.isDisabled = true;
+      mockMachineState.context.sectionStatus.expenses.isDisabled = true;
+
+      render(
+        <MemoryRouter>
+          <WarrantyClaim />
+        </MemoryRouter>,
+      );
+
+      const main = document.querySelector(".warranty-claim-main-content");
+
+      // Scroll halfway through Section 2 (problemDescription). This should
+      // emit exactly one SECTION_TOUCHED for problemDescription. Sections
+      // 3 and 4 are still grey and per spec we never auto-touch a disabled
+      // section — they would just stay greyed-out, not turn red.
+      mockSend.mockClear();
+      layoutSections(200);
+      fireEvent.scroll(main);
+      await flushFrame();
+
+      const touched = mockSend.mock.calls
+        .map(([call]) => call)
+        .filter((c) => c?.type === "SECTION_TOUCHED");
+      expect(touched).toContainEqual({
+        type: "SECTION_TOUCHED",
+        section: "problemDescription",
+      });
+      expect(
+        touched.find((c) => c.section === "requestor"),
+      ).toBeUndefined();
+      expect(
+        touched.find((c) => c.section === "expenses"),
+      ).toBeUndefined();
+    });
+  });
+
+  // -------------------------------------------------------------------
+  // Free-scroll: invalid signaling on the stepper bar
+  // -------------------------------------------------------------------
+  describe("invalid section signaling", () => {
+    it("forwards each section's isInvalid flag to the stepper", () => {
+      mockMachineState.context.sectionStatus.productInformation.isValid = true;
+      mockMachineState.context.sectionStatus.problemDescription.isInvalid = true;
+      mockMachineState.context.sectionStatus.requestor.isInvalid = true;
+
+      render(
+        <MemoryRouter>
+          <WarrantyClaim />
+        </MemoryRouter>,
+      );
+
+      const invalidFlags = JSON.parse(
+        screen
+          .getByTestId("horizontal-stepper")
+          .getAttribute("data-invalid-steps"),
+      );
+      // [productInformation, problemDescription, requestor, expenses]
+      expect(invalidFlags).toEqual([false, true, true, false]);
+    });
+  });
+
+  // -------------------------------------------------------------------
+  // Free-scroll: showAllErrors threading after submit attempt
+  // -------------------------------------------------------------------
+  describe("showAllErrors threading", () => {
+    it("passes showAllErrors=false to every visible section by default", () => {
+      mockMachineState.context.sectionStatus.productInformation.isValid = true;
+
+      render(
+        <MemoryRouter>
+          <WarrantyClaim />
+        </MemoryRouter>,
+      );
+
+      ["product-information", "problem-description", "requestor", "expenses"].forEach(
+        (id) => {
+          expect(screen.getByTestId(id)).toHaveAttribute(
+            "data-show-all-errors",
+            "false",
+          );
+        },
+      );
+    });
+
+    it("passes showAllErrors=true to every visible section once submit is attempted", () => {
+      mockMachineState.context.sectionStatus.productInformation.isValid = true;
+      mockMachineState.context.submitAttempted = true;
+
+      render(
+        <MemoryRouter>
+          <WarrantyClaim />
+        </MemoryRouter>,
+      );
+
+      ["product-information", "problem-description", "requestor", "expenses"].forEach(
+        (id) => {
+          expect(screen.getByTestId(id)).toHaveAttribute(
+            "data-show-all-errors",
+            "true",
+          );
+        },
+      );
+    });
+  });
+
+  // -------------------------------------------------------------------
+  // Free-scroll: submit always dispatches ATTEMPT_SUBMIT
+  // -------------------------------------------------------------------
+  describe("submit dispatch behavior", () => {
+    it("dispatches ATTEMPT_SUBMIT and bails out when sections are still empty", async () => {
+      mockMachineState.context.sectionStatus.productInformation.isValid = true;
+      // Other three intentionally left isValid=false.
+
+      render(
+        <MemoryRouter>
+          <WarrantyClaim />
+        </MemoryRouter>,
+      );
+
+      mockSend.mockClear();
+      fireEvent.click(screen.getByTestId("btn-submit"));
+
+      // ATTEMPT_SUBMIT must always fire — it's how the machine paints
+      // missing sections red.
+      expect(mockSend).toHaveBeenCalledWith({ type: "ATTEMPT_SUBMIT" });
+      // SUBMIT must NOT fire — the form isn't ready.
+      const sentTypes = mockSend.mock.calls.map(([c]) => c?.type);
+      expect(sentTypes).not.toContain("SUBMIT");
     });
   });
 });

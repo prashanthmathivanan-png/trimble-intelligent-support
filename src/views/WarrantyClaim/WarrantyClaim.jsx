@@ -31,6 +31,7 @@ const WarrantyClaim = () => {
 
   const sectionStatus = state?.context?.sectionStatus || {};
   const activeModal = state?.context?.ui?.activeModal || null;
+  const submitAttempted = state?.context?.submitAttempted === true;
 
   const [showOverlay, setShowOverlay] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -121,24 +122,28 @@ const WarrantyClaim = () => {
       label: "Basic Information",
       isValid: sectionStatus.productInformation?.isValid,
       isDisabled: sectionStatus.productInformation?.isDisabled,
+      isInvalid: sectionStatus.productInformation?.isInvalid,
     },
     {
       id: "problemDescription",
       label: "Problem",
       isValid: sectionStatus.problemDescription?.isValid,
       isDisabled: sectionStatus.problemDescription?.isDisabled,
+      isInvalid: sectionStatus.problemDescription?.isInvalid,
     },
     {
       id: "requestor",
       label: "Contact",
       isValid: sectionStatus.requestor?.isValid,
       isDisabled: sectionStatus.requestor?.isDisabled,
+      isInvalid: sectionStatus.requestor?.isInvalid,
     },
     {
       id: "expenses",
       label: "Expense",
       isValid: sectionStatus.expenses?.isValid,
       isDisabled: sectionStatus.expenses?.isDisabled,
+      isInvalid: sectionStatus.expenses?.isInvalid,
     },
   ];
 
@@ -179,6 +184,15 @@ const WarrantyClaim = () => {
 
   const [progressValues, setProgressValues] = useState([0, 0, 0, 0]);
 
+  // Tracks which section ids we've already dispatched SECTION_TOUCHED for
+  // *while they were enabled*. We re-dispatch if a section transitions
+  // from disabled→enabled (handled in the validity-watcher effect below).
+  const touchedDispatchedRef = useRef({});
+  // Threshold (0-1) of per-section scroll-through progress at which we
+  // consider the user has "touched" the section. 5% means a brief glance
+  // counts; bumped above 0 so the very first paint doesn't fire it.
+  const TOUCH_THRESHOLD = 0.05;
+
   const computeProgress = useCallback(() => {
     const container = mainContentRef.current;
     if (!container) return;
@@ -197,14 +211,28 @@ const WarrantyClaim = () => {
       const rect = node.getBoundingClientRect();
       const height = rect.height || 1;
       const progressedPx = anchorY - rect.top;
-      return Math.max(0, Math.min(100, (progressedPx / height) * 100));
+      const pct = Math.max(0, Math.min(100, (progressedPx / height) * 100));
+
+      // Dispatch SECTION_TOUCHED the first time the user crosses the
+      // threshold for an enabled section. The machine itself ignores
+      // touches against disabled sections, but we also dedupe here to
+      // avoid spamming events on every animation frame.
+      if (
+        pct / 100 >= TOUCH_THRESHOLD &&
+        !step.isDisabled &&
+        !touchedDispatchedRef.current[step.id]
+      ) {
+        touchedDispatchedRef.current[step.id] = true;
+        send({ type: "SECTION_TOUCHED", section: step.id });
+      }
+      return pct;
     });
     setProgressValues((prev) =>
       prev.length === next.length && prev.every((v, i) => v === next[i])
         ? prev
         : next,
     );
-  }, []);
+  }, [send]);
 
   const setSectionRef = useCallback(
     (id) => (node) => {
@@ -267,13 +295,73 @@ const WarrantyClaim = () => {
     sectionStatus.expenses?.isValid,
   ]);
 
+  // When a section flips from disabled→enabled (e.g. problemDescription
+  // becomes valid, unlocking requestor + expenses), reset its touched-
+  // dispatched flag so the next scroll-past re-emits SECTION_TOUCHED and
+  // the bar can paint red if the user breezes through without filling.
+  const prevDisabledRef = useRef({});
+  useEffect(() => {
+    const next = {
+      productInformation: !!sectionStatus.productInformation?.isDisabled,
+      problemDescription: !!sectionStatus.problemDescription?.isDisabled,
+      requestor: !!sectionStatus.requestor?.isDisabled,
+      expenses: !!sectionStatus.expenses?.isDisabled,
+    };
+    Object.keys(next).forEach((id) => {
+      if (prevDisabledRef.current[id] === true && next[id] === false) {
+        touchedDispatchedRef.current[id] = false;
+      }
+    });
+    prevDisabledRef.current = next;
+  }, [
+    sectionStatus.productInformation?.isDisabled,
+    sectionStatus.problemDescription?.isDisabled,
+    sectionStatus.requestor?.isDisabled,
+    sectionStatus.expenses?.isDisabled,
+  ]);
+
   const allSectionsValid =
     sectionStatus.productInformation?.isValid &&
     sectionStatus.problemDescription?.isValid &&
     sectionStatus.requestor?.isValid &&
     sectionStatus.expenses?.isValid;
 
+  // Scroll the named section's container element into view inside the
+  // scroll container. Used after a failed submit to land on the first
+  // incomplete section.
+  const scrollToSection = useCallback((sectionId) => {
+    const node = sectionRefs.current[sectionId];
+    if (!node || typeof node.scrollIntoView !== "function") return;
+    // matchMedia is missing in jsdom and some embedded webviews; treat
+    // its absence as "reduced motion not requested" so the call still
+    // works without ceremony.
+    const prefersReducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    node.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }, []);
+
   const handleSubmit = async () => {
+    // Always tell the machine the user *attempted* to submit. This paints
+    // every still-empty enabled section red regardless of whether the
+    // user has touched it. If anything is missing, scroll them to the
+    // first one so they don't have to hunt.
+    send({ type: "ATTEMPT_SUBMIT" });
+
+    if (!allSectionsValid) {
+      const firstInvalidId = [
+        "productInformation",
+        "problemDescription",
+        "requestor",
+        "expenses",
+      ].find((id) => !sectionStatus[id]?.isValid);
+      if (firstInvalidId) scrollToSection(firstInvalidId);
+      return;
+    }
+
     setSubmissionType("case");
     setShowOverlay(true);
     setIsSubmitting(true);
@@ -550,6 +638,7 @@ const WarrantyClaim = () => {
                     draftData={draftData?.productInformation}
                     draftLoadingStatus={draftLoadingStatus}
                     markSectionAsLoaded={markSectionAsLoaded}
+                    showAllErrors={submitAttempted}
                   />
                 </div>
 
@@ -559,17 +648,6 @@ const WarrantyClaim = () => {
                       className="warranty-claim-section"
                       ref={setSectionRef("problemDescription")}
                     >
-                      {sectionStatus.problemDescription?.isDisabled && (
-                        <div className="disabled-section-message">
-                          <ModusWcTypography
-                            key="disabled-section-message-text-product-information"
-                            size="sm"
-                            weight="light"
-                          >
-                            * Complete your product information to proceed
-                          </ModusWcTypography>
-                        </div>
-                      )}
                       <ProblemDescription
                         send={send}
                         isDisabled={
@@ -580,6 +658,7 @@ const WarrantyClaim = () => {
                         draftData={draftData?.problemDescription}
                         draftLoadingStatus={draftLoadingStatus}
                         markSectionAsLoaded={markSectionAsLoaded}
+                        showAllErrors={submitAttempted}
                       />
                     </div>
 
@@ -587,17 +666,6 @@ const WarrantyClaim = () => {
                       className="warranty-claim-section"
                       ref={setSectionRef("requestor")}
                     >
-                      {sectionStatus.requestor?.isDisabled && (
-                        <div className="disabled-section-message">
-                          <ModusWcTypography
-                            key="disabled-section-message-text-problem-description"
-                            size="sm"
-                            weight="light"
-                          >
-                            * Complete your problem description to proceed
-                          </ModusWcTypography>
-                        </div>
-                      )}
                       <Requestor
                         send={send}
                         isDisabled={sectionStatus.requestor?.isDisabled}
@@ -606,6 +674,7 @@ const WarrantyClaim = () => {
                         draftData={draftData?.requestor}
                         draftLoadingStatus={draftLoadingStatus}
                         markSectionAsLoaded={markSectionAsLoaded}
+                        showAllErrors={submitAttempted}
                       />
                     </div>
 
@@ -613,18 +682,6 @@ const WarrantyClaim = () => {
                       className="warranty-claim-section"
                       ref={setSectionRef("expenses")}
                     >
-                      {sectionStatus.expenses?.isDisabled && (
-                        <div className="disabled-section-message">
-                          <ModusWcTypography
-                            key="disabled-section-message-text-requestor"
-                            size="sm"
-                            weight="light"
-                          >
-                            * Complete your contact details to start adding
-                            expenses
-                          </ModusWcTypography>
-                        </div>
-                      )}
                       <Expenses
                         send={send}
                         isDisabled={sectionStatus.expenses?.isDisabled}
@@ -633,6 +690,7 @@ const WarrantyClaim = () => {
                         draftData={draftData?.expenses}
                         draftLoadingStatus={draftLoadingStatus}
                         markSectionAsLoaded={markSectionAsLoaded}
+                        showAllErrors={submitAttempted}
                       />
                     </div>
                   </>

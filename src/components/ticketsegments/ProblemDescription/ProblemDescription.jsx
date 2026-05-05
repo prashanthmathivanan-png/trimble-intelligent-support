@@ -25,6 +25,7 @@ const ProblemDescription = ({
   draftData,
   draftLoadingStatus,
   markSectionAsLoaded,
+  showAllErrors = false,
 }) => {
   const serialNumber =
     machineState?.context?.formData?.productInformation?.serialNumber;
@@ -118,6 +119,7 @@ const ProblemDescription = ({
     section: "problemDescription",
     send,
     formValues,
+    showAllErrors,
     additionalData: {
       requestReasonItems: requestReasonItems,
       atlasCaseItems: atlasCaseItems,

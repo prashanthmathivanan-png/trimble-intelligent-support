@@ -3,13 +3,14 @@ import { render, screen } from "@testing-library/react";
 import HorizontalStepper from "./HorizontalStepper";
 
 vi.mock("@trimble-oss/moduswebcomponents-react", () => ({
-  ModusWcProgress: ({ customClass, value, max, variant }) => (
+  ModusWcProgress: ({ customClass, value, max, variant, ...rest }) => (
     <div
       data-testid="modus-wc-progress"
       className={customClass}
       data-value={value}
       data-max={max}
       data-variant={variant}
+      aria-label={rest["aria-label"]}
     >
       Progress: {value}%
     </div>
@@ -23,6 +24,14 @@ vi.mock("@trimble-oss/moduswebcomponents-react", () => ({
     >
       {children}
     </div>
+  ),
+  ModusWcIcon: ({ name, size, customClass }) => (
+    <span
+      data-testid="modus-wc-icon"
+      data-name={name}
+      data-size={size}
+      className={customClass}
+    />
   ),
 }));
 
@@ -172,6 +181,65 @@ describe("HorizontalStepper", () => {
       expect(bars[1]).toHaveAttribute("data-value", "100");
       expect(bars[2]).toHaveAttribute("data-value", "100");
       expect(bars[3]).toHaveAttribute("data-value", "0");
+    });
+  });
+
+  // -------------------------------------------------------------------
+  // Per-step `isInvalid`: highest priority signal. A skipped section on
+  // the free-scroll page should always read as a solid red bar with an
+  // alert icon next to its label, regardless of scroll progress.
+  // -------------------------------------------------------------------
+  describe("invalid step rendering", () => {
+    const stepsWithInvalid = [
+      { id: "step1", label: "Basic Information" },
+      { id: "step2", label: "Problem", isInvalid: true },
+      { id: "step3", label: "Contact" },
+      { id: "step4", label: "Expense" },
+    ];
+
+    it("forces a 100% fill on invalid steps even when progressValues say otherwise", () => {
+      render(
+        <HorizontalStepper
+          steps={stepsWithInvalid}
+          currentStep={1}
+          progressValues={[100, 12, 0, 0]}
+        />,
+      );
+      const bars = screen.getAllByTestId("modus-wc-progress");
+      expect(bars[1]).toHaveAttribute("data-value", "100");
+    });
+
+    it("applies the --invalid modifier class to the invalid bar", () => {
+      render(
+        <HorizontalStepper steps={stepsWithInvalid} currentStep={1} />,
+      );
+      const bars = screen.getAllByTestId("modus-wc-progress");
+      expect(bars[1]).toHaveClass("horizontal-stepper-progress-bar--invalid");
+      expect(bars[0]).not.toHaveClass(
+        "horizontal-stepper-progress-bar--invalid",
+      );
+    });
+
+    it("renders an alert icon for invalid steps and not for valid ones", () => {
+      render(
+        <HorizontalStepper steps={stepsWithInvalid} currentStep={1} />,
+      );
+      const icons = screen.getAllByTestId("modus-wc-icon");
+      expect(icons).toHaveLength(1);
+      expect(icons[0]).toHaveAttribute("data-name", "alert");
+    });
+
+    it("uses an explanatory aria-label on the invalid progress bar", () => {
+      render(
+        <HorizontalStepper steps={stepsWithInvalid} currentStep={1} />,
+      );
+      const bars = screen.getAllByTestId("modus-wc-progress");
+      expect(bars[1].getAttribute("aria-label")).toMatch(
+        /missing required fields/i,
+      );
+      expect(bars[0].getAttribute("aria-label")).not.toMatch(
+        /missing required fields/i,
+      );
     });
   });
 });

@@ -26,6 +26,7 @@ const Expenses = ({
   draftData,
   draftLoadingStatus,
   markSectionAsLoaded,
+  showAllErrors = false,
 }) => {
   const savedData = machineState?.context?.formData?.expenses || {};
   const isNewDefectiveServicePart =
@@ -79,6 +80,7 @@ const Expenses = ({
     section: "expenses",
     send,
     formValues,
+    showAllErrors,
   });
 
   // Component state object
