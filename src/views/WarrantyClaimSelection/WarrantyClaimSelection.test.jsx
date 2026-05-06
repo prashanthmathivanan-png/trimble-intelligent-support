@@ -18,10 +18,10 @@ vi.mock("../../components/common/Navbar/Navbar", () => ({
   default: () => <div data-testid="navbar">Navbar</div>,
 }));
 
-// Mock WarrantyClaim component
-vi.mock("../WarrantyClaim/WarrantyClaim", () => ({
+// Mock WarrantyClaimIteration2 component
+vi.mock("../WarrantyClaimIteration2/WarrantyClaimIteration2", () => ({
   default: () => (
-    <div data-testid="warranty-claim-preview">WarrantyClaim Preview</div>
+    <div data-testid="warranty-claim-preview">WarrantyClaimIteration2 Preview</div>
   ),
 }));
 

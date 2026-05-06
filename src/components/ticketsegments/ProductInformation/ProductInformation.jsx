@@ -29,6 +29,7 @@ const ProductInformation = ({
   draftData,
   draftLoadingStatus,
   markSectionAsLoaded,
+  showFieldErrors = false,
 }) => {
   // Initialize form values from machine state if available
   const savedData = machineState?.context?.formData?.productInformation || {};
@@ -87,6 +88,7 @@ const ProductInformation = ({
     additionalData: {
       partNumberOptions: partNumberOptions,
     },
+    showAllErrors: showFieldErrors,
   });
 
   const { setFieldValid, setFieldInvalid, resetValidation } = validationHelpers;

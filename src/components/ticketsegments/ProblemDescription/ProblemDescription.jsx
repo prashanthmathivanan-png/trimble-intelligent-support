@@ -25,6 +25,7 @@ const ProblemDescription = ({
   draftData,
   draftLoadingStatus,
   markSectionAsLoaded,
+  showFieldErrors = false,
 }) => {
   const serialNumber =
     machineState?.context?.formData?.productInformation?.serialNumber;
@@ -124,6 +125,7 @@ const ProblemDescription = ({
       symptomItems: symptomItems,
       failureItems: failureItems,
     },
+    showAllErrors: showFieldErrors,
   });
 
   const {

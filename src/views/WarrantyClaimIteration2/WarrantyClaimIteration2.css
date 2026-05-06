@@ -52,6 +52,11 @@
   margin-bottom: 1rem;
 }
 
+/* Disabled-section wrapper is the click target for the gatekeeper. */
+.warranty-claim-section.is-blocked {
+  cursor: pointer;
+}
+
 .disabled-section-message {
   position: absolute;
   color: #ab1f26;

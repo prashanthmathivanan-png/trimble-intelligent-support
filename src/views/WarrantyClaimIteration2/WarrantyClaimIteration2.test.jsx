@@ -15,7 +15,7 @@ import {
   act,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import WarrantyClaim from "./WarrantyClaim";
+import WarrantyClaimIteration2 from "./WarrantyClaimIteration2";
 import React from "react";
 
 // Mock navigate
@@ -267,7 +267,7 @@ vi.mock("@trimble-oss/moduswebcomponents-react", () => ({
   ),
 }));
 
-describe("WarrantyClaim", () => {
+describe("WarrantyClaimIteration2", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Reset mock state
@@ -278,7 +278,7 @@ describe("WarrantyClaim", () => {
   it("renders without crashing", () => {
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     expect(screen.getByTestId("navbar")).toBeInTheDocument();
@@ -287,7 +287,7 @@ describe("WarrantyClaim", () => {
   it("renders horizontal stepper with all steps", () => {
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     expect(screen.getByTestId("horizontal-stepper")).toBeInTheDocument();
@@ -300,7 +300,7 @@ describe("WarrantyClaim", () => {
   it("renders the first step (Product Information) by default", () => {
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     expect(screen.getByTestId("product-information")).toBeInTheDocument();
@@ -309,7 +309,7 @@ describe("WarrantyClaim", () => {
   it("has proper CSS classes applied", () => {
     const { container } = render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     expect(
@@ -323,7 +323,7 @@ describe("WarrantyClaim", () => {
   it("shows only product information section initially", () => {
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     expect(screen.getByTestId("product-information")).toBeInTheDocument();
@@ -335,7 +335,7 @@ describe("WarrantyClaim", () => {
   it("shows submit button by default", () => {
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     expect(screen.getByTestId("btn-submit")).toBeInTheDocument();
@@ -345,7 +345,7 @@ describe("WarrantyClaim", () => {
     mockMachineState.context.sectionStatus.productInformation.isValid = true;
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     expect(screen.getByTestId("requestor")).toBeInTheDocument();
@@ -355,7 +355,7 @@ describe("WarrantyClaim", () => {
     mockMachineState.context.sectionStatus.productInformation.isValid = true;
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     expect(screen.getByTestId("expenses")).toBeInTheDocument();
@@ -364,7 +364,7 @@ describe("WarrantyClaim", () => {
   it("shows Submit button", () => {
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     expect(screen.getByTestId("btn-submit")).toBeInTheDocument();
@@ -373,7 +373,7 @@ describe("WarrantyClaim", () => {
   it("calls handleCancel and navigates to home when Cancel is clicked", () => {
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     fireEvent.click(screen.getByTestId("btn-cancel"));
@@ -384,7 +384,7 @@ describe("WarrantyClaim", () => {
     mockMachineState.context.formData.productInformation.serialNumber = "12345";
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     const saveDraftButton = screen.getByTestId("btn-save-draft");
@@ -397,7 +397,7 @@ describe("WarrantyClaim", () => {
     mockMachineState.context.ui.activeModal = "contact";
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     expect(screen.getByTestId("contact-panel")).toBeInTheDocument();
@@ -407,7 +407,7 @@ describe("WarrantyClaim", () => {
     mockMachineState.context.ui.activeModal = "parts";
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     expect(screen.getByTestId("parts-panel")).toBeInTheDocument();
@@ -417,7 +417,7 @@ describe("WarrantyClaim", () => {
     mockMachineState.context.ui.activeModal = "distributionPartner";
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     fireEvent.click(screen.getByTestId("close-panel"));
@@ -428,7 +428,7 @@ describe("WarrantyClaim", () => {
     mockMachineState.context.ui.activeModal = "distributionPartner";
     const { container } = render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     expect(
@@ -440,7 +440,7 @@ describe("WarrantyClaim", () => {
     mockMachineState.context.ui.activeModal = "distributionPartner";
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
     expect(screen.queryByTestId("step-navigation")).not.toBeInTheDocument();
@@ -450,7 +450,7 @@ describe("WarrantyClaim", () => {
     mockMachineState.context.sectionStatus.productInformation.isValid = true;
     render(
       <MemoryRouter>
-        <WarrantyClaim />
+        <WarrantyClaimIteration2 />
       </MemoryRouter>,
     );
 
@@ -466,7 +466,7 @@ describe("WarrantyClaim", () => {
   // The HorizontalStepper here is mocked but exposes the
   // `progressValues` prop it receives via a `data-progress-values`
   // attribute, so we can verify that the scroll handler in
-  // `WarrantyClaim` computes per-section fill correctly as the user
+  // `WarrantyClaimIteration2` computes per-section fill correctly as the user
   // scrolls through `.warranty-claim-main-content`.
   //
   // Layout used by these tests:
@@ -588,7 +588,7 @@ describe("WarrantyClaim", () => {
 
       render(
         <MemoryRouter>
-          <WarrantyClaim />
+          <WarrantyClaimIteration2 />
         </MemoryRouter>,
       );
 
@@ -621,7 +621,7 @@ describe("WarrantyClaim", () => {
 
       render(
         <MemoryRouter>
-          <WarrantyClaim />
+          <WarrantyClaimIteration2 />
         </MemoryRouter>,
       );
 
@@ -642,7 +642,7 @@ describe("WarrantyClaim", () => {
 
       render(
         <MemoryRouter>
-          <WarrantyClaim />
+          <WarrantyClaimIteration2 />
         </MemoryRouter>,
       );
 
@@ -663,7 +663,7 @@ describe("WarrantyClaim", () => {
 
       render(
         <MemoryRouter>
-          <WarrantyClaim />
+          <WarrantyClaimIteration2 />
         </MemoryRouter>,
       );
 

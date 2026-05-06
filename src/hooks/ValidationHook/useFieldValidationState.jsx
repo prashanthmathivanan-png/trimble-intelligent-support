@@ -113,11 +113,14 @@ const useFieldValidationState = ({
     }
   }, [isFormValid, section, send, formValues]);
 
-  // When the parent flips showAllErrors=true (e.g. on Submit), paint a
-  // "Required" error onto every empty required field. We use the field's
-  // label when available so the message is contextual, and we fall back
-  // to a generic string. We deliberately do NOT clear non-error messages
-  // already set by the form's own validation logic.
+  // When the parent flips showAllErrors=true (e.g. on Submit / gatekeeper),
+  // paint a "Required" error onto every empty required field. We use the
+  // field's label when available so the message is contextual, and we fall
+  // back to a generic string. Once a field gains a value we clear our own
+  // auto-set "Required" error so the red label disappears as the user types.
+  // We deliberately do NOT touch error messages set by the form's own
+  // validation logic — only the auto-set "<label> is required" / "This field
+  // is required" strings we own.
   useEffect(() => {
     if (!showAllErrors) return;
 
@@ -134,14 +137,32 @@ const useFieldValidationState = ({
           : typeof value === "string"
             ? value.trim().length > 0
             : !!value;
-        if (hasValue) return;
 
         const existing = prev[field.id];
+        const autoErrorText = `${field.label || "This field"} is required`;
+        const isOurAutoError =
+          existing?.type === "error" &&
+          (existing?.text === autoErrorText ||
+            existing?.text === "This field is required");
+
+        if (hasValue) {
+          // Field is now filled — only clear if the message we'd be wiping
+          // is one WE set. Custom errors from the form's validation flow
+          // stay intact.
+          if (isOurAutoError) {
+            next[field.id] = { type: null, text: null };
+            changed = true;
+          }
+          return;
+        }
+
+        // Field is empty: paint our auto-error if no other error is already
+        // present.
         if (existing?.type === "error" && existing?.text) return;
 
         next[field.id] = {
           type: "error",
-          text: `${field.label || "This field"} is required`,
+          text: autoErrorText,
         };
         changed = true;
       });

@@ -6,7 +6,7 @@ import AuthGuard from "../guard/AuthGuard";
 import LogoutPage from "../auth/LogoutPage/logoutPage";
 import WarrantyClaimPage from "../views/WarrantyClaimPage/WarrantyClaimPage";
 import Unauthorized from "../views/Unauthorized/Unauthorized";
-import WarrantyClaim from "../views/WarrantyClaim/WarrantyClaim";
+import WarrantyClaimIteration2 from "../views/WarrantyClaimIteration2/WarrantyClaimIteration2";
 import WarrantyClaimSelection from "../views/WarrantyClaimSelection/WarrantyClaimSelection";
 import TicketView from "../views/TicketView/TicketView";
 import ErrorFallback from "../components/common/ErrorBoundary/ErrorFallback";
@@ -48,7 +48,7 @@ const router = createBrowserRouter([
         path: "/warranty-claim-request",
         element: (
           <AuthGuard>
-            <WarrantyClaim />
+            <WarrantyClaimIteration2 />
           </AuthGuard>
         ),
       },

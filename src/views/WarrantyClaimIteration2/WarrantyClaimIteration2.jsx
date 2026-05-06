@@ -18,11 +18,11 @@ import { warrantyClaimMachine } from "./machines/warrantyClaimMachine";
 import { useDraftHandler } from "./hooks/useDraftHandler";
 import { useDraftLoader } from "./hooks/useDraftLoader";
 import { CasesService } from "../../services/CaseManagementServices/casesService";
-import "./WarrantyClaim.css";
+import "./WarrantyClaimIteration2.css";
 import { ModusWcTypography } from "@trimble-oss/moduswebcomponents-react";
 import { useNavigate, useLocation } from "react-router-dom";
 
-const WarrantyClaim = () => {
+const WarrantyClaimIteration2 = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const draftId = location.state?.draftId;
@@ -36,6 +36,22 @@ const WarrantyClaim = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionSuccess, setSubmissionSuccess] = useState(false);
   const [submissionType, setSubmissionType] = useState("draft");
+
+  // Reactive validation state. `sectionErrors` is index-aligned with `steps`
+  // below (productInformation, problemDescription, requestor, expenses) and
+  // is flipped to true by `handleDisabledInteraction` when the user clicks
+  // a downstream section while an upstream one is incomplete. It auto-clears
+  // for any section that becomes valid. `showFieldErrors` is a global flag
+  // that, once tripped, asks every section's validation hook to render
+  // "Required" labels on empty required fields. It resets only when the
+  // entire form becomes valid.
+  const [sectionErrors, setSectionErrors] = useState([
+    false,
+    false,
+    false,
+    false,
+  ]);
+  const [showFieldErrors, setShowFieldErrors] = useState(false);
 
   const { saveDraft, deleteDraft } = useDraftHandler(
     state?.context?.formData || {},
@@ -272,6 +288,77 @@ const WarrantyClaim = () => {
     sectionStatus.problemDescription?.isValid &&
     sectionStatus.requestor?.isValid &&
     sectionStatus.expenses?.isValid;
+
+  // Per-section validity, index-aligned with `steps`. Section N is "valid"
+  // for gatekeeper purposes only if every required upstream section is also
+  // valid — that mirrors the dependency chain and keeps the blocker-search
+  // in handleDisabledInteraction simple.
+  const validSections = [
+    !!sectionStatus.productInformation?.isValid,
+    !!(
+      sectionStatus.productInformation?.isValid &&
+      sectionStatus.problemDescription?.isValid
+    ),
+    !!(
+      sectionStatus.problemDescription?.isValid &&
+      sectionStatus.requestor?.isValid
+    ),
+    !!(sectionStatus.requestor?.isValid && sectionStatus.expenses?.isValid),
+  ];
+
+  // Auto-clear a section's danger flag the moment it satisfies its dependency
+  // chain. Validity is pushed by each section's validation hook through XState
+  // so this effect just mirrors that signal back into the local error array.
+  useEffect(() => {
+    setSectionErrors((prev) =>
+      prev.map((wasError, i) => (validSections[i] ? false : wasError)),
+    );
+  }, [
+    sectionStatus.productInformation?.isValid,
+    sectionStatus.problemDescription?.isValid,
+    sectionStatus.requestor?.isValid,
+    sectionStatus.expenses?.isValid,
+  ]);
+
+  // Once everything is valid, retire the global "show all required errors"
+  // flag. If the user later edits a field back to empty we won't pre-emptively
+  // shout — they have to trip the gatekeeper again to re-enable the labels.
+  useEffect(() => {
+    if (allSectionsValid && showFieldErrors) {
+      setShowFieldErrors(false);
+    }
+  }, [allSectionsValid, showFieldErrors]);
+
+  // Gatekeeper. Called when the user clicks a disabled section wrapper.
+  // Walks back from the clicked index to find the first incomplete upstream
+  // section, marks it as the blocker, turns on global field-error labels,
+  // and scrolls the user to the problem area.
+  const handleDisabledInteraction = useCallback(
+    (targetIdx) => {
+      let blockerIdx = -1;
+      for (let i = 0; i < targetIdx; i++) {
+        if (!validSections[i]) {
+          blockerIdx = i;
+          break;
+        }
+      }
+      if (blockerIdx === -1) return;
+
+      setSectionErrors((prev) => {
+        const next = [...prev];
+        next[blockerIdx] = true;
+        return next;
+      });
+      setShowFieldErrors(true);
+
+      const blockerId = stepsRef.current[blockerIdx]?.id;
+      const node = blockerId ? sectionRefs.current[blockerId] : null;
+      if (node && typeof node.scrollIntoView === "function") {
+        node.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    },
+    [validSections],
+  );
 
   const handleSubmit = async () => {
     setSubmissionType("case");
@@ -528,6 +615,7 @@ const WarrantyClaim = () => {
                       : 1
               }
               progressValues={progressValues}
+              errorStates={sectionErrors}
             />
           </div>
 
@@ -539,7 +627,9 @@ const WarrantyClaim = () => {
             ) : (
               <div className="warranty-claim-sections-container">
                 <div
-                  className="warranty-claim-section"
+                  className={`warranty-claim-section${
+                    sectionErrors[0] ? " has-error" : ""
+                  }`}
                   ref={setSectionRef("productInformation")}
                 >
                   <ProductInformation
@@ -550,14 +640,29 @@ const WarrantyClaim = () => {
                     draftData={draftData?.productInformation}
                     draftLoadingStatus={draftLoadingStatus}
                     markSectionAsLoaded={markSectionAsLoaded}
+                    showFieldErrors={
+                      sectionErrors[0] &&
+                      !sectionStatus.productInformation?.isDisabled
+                    }
                   />
                 </div>
 
                 {sectionStatus.productInformation?.isValid && (
                   <>
                     <div
-                      className="warranty-claim-section"
+                      className={`warranty-claim-section${
+                        sectionErrors[1] ? " has-error" : ""
+                      }${
+                        sectionStatus.problemDescription?.isDisabled
+                          ? " is-blocked"
+                          : ""
+                      }`}
                       ref={setSectionRef("problemDescription")}
+                      onClick={
+                        sectionStatus.problemDescription?.isDisabled
+                          ? () => handleDisabledInteraction(1)
+                          : undefined
+                      }
                     >
                       {sectionStatus.problemDescription?.isDisabled && (
                         <div className="disabled-section-message">
@@ -580,12 +685,27 @@ const WarrantyClaim = () => {
                         draftData={draftData?.problemDescription}
                         draftLoadingStatus={draftLoadingStatus}
                         markSectionAsLoaded={markSectionAsLoaded}
+                        showFieldErrors={
+                          sectionErrors[1] &&
+                          !sectionStatus.problemDescription?.isDisabled
+                        }
                       />
                     </div>
 
                     <div
-                      className="warranty-claim-section"
+                      className={`warranty-claim-section${
+                        sectionErrors[2] ? " has-error" : ""
+                      }${
+                        sectionStatus.requestor?.isDisabled
+                          ? " is-blocked"
+                          : ""
+                      }`}
                       ref={setSectionRef("requestor")}
+                      onClick={
+                        sectionStatus.requestor?.isDisabled
+                          ? () => handleDisabledInteraction(2)
+                          : undefined
+                      }
                     >
                       {sectionStatus.requestor?.isDisabled && (
                         <div className="disabled-section-message">
@@ -606,12 +726,27 @@ const WarrantyClaim = () => {
                         draftData={draftData?.requestor}
                         draftLoadingStatus={draftLoadingStatus}
                         markSectionAsLoaded={markSectionAsLoaded}
+                        showFieldErrors={
+                          sectionErrors[2] &&
+                          !sectionStatus.requestor?.isDisabled
+                        }
                       />
                     </div>
 
                     <div
-                      className="warranty-claim-section"
+                      className={`warranty-claim-section${
+                        sectionErrors[3] ? " has-error" : ""
+                      }${
+                        sectionStatus.expenses?.isDisabled
+                          ? " is-blocked"
+                          : ""
+                      }`}
                       ref={setSectionRef("expenses")}
+                      onClick={
+                        sectionStatus.expenses?.isDisabled
+                          ? () => handleDisabledInteraction(3)
+                          : undefined
+                      }
                     >
                       {sectionStatus.expenses?.isDisabled && (
                         <div className="disabled-section-message">
@@ -620,8 +755,7 @@ const WarrantyClaim = () => {
                             size="sm"
                             weight="light"
                           >
-                            * Complete your contact details to start adding
-                            expenses
+                            * Complete the sections above to add expenses
                           </ModusWcTypography>
                         </div>
                       )}
@@ -633,6 +767,10 @@ const WarrantyClaim = () => {
                         draftData={draftData?.expenses}
                         draftLoadingStatus={draftLoadingStatus}
                         markSectionAsLoaded={markSectionAsLoaded}
+                        showFieldErrors={
+                          sectionErrors[3] &&
+                          !sectionStatus.expenses?.isDisabled
+                        }
                       />
                     </div>
                   </>
@@ -699,4 +837,4 @@ const WarrantyClaim = () => {
   );
 };
 
-export default WarrantyClaim;
+export default WarrantyClaimIteration2;

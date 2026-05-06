@@ -29,6 +29,7 @@ const Requestor = ({
   draftData,
   draftLoadingStatus,
   markSectionAsLoaded,
+  showFieldErrors = false,
 }) => {
   const savedData = machineState?.context?.formData?.requestor || {};
 
@@ -67,6 +68,7 @@ const Requestor = ({
     section: "requestor",
     send,
     formValues,
+    showAllErrors: showFieldErrors,
   });
 
   const componentState = {

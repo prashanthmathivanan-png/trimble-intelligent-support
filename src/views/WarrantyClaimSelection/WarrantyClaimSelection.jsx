@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { ModusWcTypography } from "@trimble-oss/moduswebcomponents-react";
 import Navbar from "../../components/common/Navbar/Navbar";
-import WarrantyClaim from "../WarrantyClaim/WarrantyClaim";
+import WarrantyClaimIteration2 from "../WarrantyClaimIteration2/WarrantyClaimIteration2";
 import WarrantyClaimPage from "../WarrantyClaimPage/WarrantyClaimPage";
 import "./WarrantyClaimSelection.css";
 
@@ -50,7 +50,7 @@ const WarrantyClaimSelection = () => {
           "Error Prevention",
           "Optimised for performance",
         ],
-        Component: WarrantyClaim,
+        Component: WarrantyClaimIteration2,
       },
       {
         id: "accordion-view",
