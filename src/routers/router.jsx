@@ -11,7 +11,13 @@ import WarrantyClaimSelection from "../views/WarrantyClaimSelection/WarrantyClai
 import TicketView from "../views/TicketView/TicketView";
 import ErrorFallback from "../components/common/ErrorBoundary/ErrorFallback";
 
-const router = createBrowserRouter([
+const routerBasename =
+  import.meta.env.BASE_URL && import.meta.env.BASE_URL !== "/"
+    ? import.meta.env.BASE_URL.replace(/\/$/, "")
+    : undefined;
+
+const router = createBrowserRouter(
+  [
   {
     element: <Outlet />,
     errorElement: <ErrorFallback />,
@@ -78,6 +84,8 @@ const router = createBrowserRouter([
       },
     ],
   },
-]);
+  ],
+  routerBasename ? { basename: routerBasename } : undefined,
+);
 
 export default router;

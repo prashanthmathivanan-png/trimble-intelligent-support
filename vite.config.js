@@ -3,7 +3,11 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 
 // https://vite.dev/config/
+// VITE_BASE is set by CI when publishing to a subpath (e.g. GitHub Pages
+// under /trimble-intelligent-support/<branch>/). Defaults to "/" for
+// local dev and tests so nothing else changes.
 export default defineConfig({
+  base: process.env.VITE_BASE || "/",
   plugins: [react()],
   build: {
     rollupOptions: {
