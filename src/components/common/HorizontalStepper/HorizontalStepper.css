@@ -20,24 +20,18 @@
   gap: 0.35rem;
 }
 
-.horizontal-stepper-alert-icon {
-  color: #da212c;
-  display: inline-flex;
-  font-size: 14px;
-}
-
 /* Invalid state: section the user skipped without filling. The bar paints
    solid red and the label color shifts to red so the segment reads as a
    stop sign at a glance. */
 .horizontal-stepper-item--invalid .horizontal-stepper-description {
-  color: #da212c;
+  color: var(--field-message-error-color);
 }
 
 /* Modus Overwrites
    Three colors, one per state:
      - scroll-driven (in-progress):  dark grey  (#464b52)
      - valid (completed):            Trimble blue (#0063a3)
-     - invalid (skipped/required):   red       (#da212c) on a tinted track
+     - invalid (skipped/required):   Modus error red on a tinted track
 
    These rules are written for both ::-webkit-progress-value and
    ::-moz-progress-bar so the look is consistent across Chromium and
@@ -65,11 +59,11 @@ modus-wc-progress
 
 modus-wc-progress
   .modus-wc-progress.horizontal-stepper-progress-bar--invalid::-webkit-progress-value {
-  background-color: #da212c;
+  background-color: var(--field-message-error-color);
 }
 modus-wc-progress
   .modus-wc-progress.horizontal-stepper-progress-bar--invalid::-moz-progress-bar {
-  background-color: #da212c;
+  background-color: var(--field-message-error-color);
 }
 modus-wc-progress
   .modus-wc-progress.horizontal-stepper-progress-bar--invalid {

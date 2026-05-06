@@ -718,7 +718,7 @@ describe("WarrantyClaim", () => {
       expect(progress[1]).toBe(0);
     });
 
-    it("dispatches SECTION_TOUCHED once the user scrolls into an enabled section", async () => {
+    it("dispatches SECTION_TOUCHED once the user scrolls past an enabled section", async () => {
       // Simulate the state the real machine would produce after the user
       // fills serial+part numbers: section 1 valid, section 2 unlocked,
       // sections 3+4 still grey because problemDescription isn't valid.
@@ -735,12 +735,12 @@ describe("WarrantyClaim", () => {
 
       const main = document.querySelector(".warranty-claim-main-content");
 
-      // Scroll halfway through Section 2 (problemDescription). This should
+      // Scroll far enough to pass Section 2 (problemDescription). This should
       // emit exactly one SECTION_TOUCHED for problemDescription. Sections
       // 3 and 4 are still grey and per spec we never auto-touch a disabled
       // section — they would just stay greyed-out, not turn red.
       mockSend.mockClear();
-      layoutSections(200);
+      layoutSections(350);
       fireEvent.scroll(main);
       await flushFrame();
 
@@ -789,8 +789,7 @@ describe("WarrantyClaim", () => {
   // Free-scroll: showAllErrors threading
   //
   // Each section flips its OWN fields to "Required" red the moment its
-  // bar segment turns red — so the bar and the form stay in sync. The
-  // global submit attempt flips them all at once.
+  // bar segment turns red — so the bar and the form stay in sync.
   // -------------------------------------------------------------------
   describe("showAllErrors threading", () => {
     it("passes showAllErrors=false to every visible section by default", () => {
@@ -812,7 +811,7 @@ describe("WarrantyClaim", () => {
       );
     });
 
-    it("passes showAllErrors=true to every visible section once submit is attempted", () => {
+    it("does not flip showAllErrors just because submit was attempted", () => {
       mockMachineState.context.sectionStatus.productInformation.isValid = true;
       mockMachineState.context.submitAttempted = true;
 
@@ -826,7 +825,7 @@ describe("WarrantyClaim", () => {
         (id) => {
           expect(screen.getByTestId(id)).toHaveAttribute(
             "data-show-all-errors",
-            "true",
+            "false",
           );
         },
       );
@@ -860,10 +859,10 @@ describe("WarrantyClaim", () => {
   });
 
   // -------------------------------------------------------------------
-  // Free-scroll: submit always dispatches ATTEMPT_SUBMIT
+  // Free-scroll: submit does not dispatch ATTEMPT_SUBMIT
   // -------------------------------------------------------------------
   describe("submit dispatch behavior", () => {
-    it("dispatches ATTEMPT_SUBMIT and bails out when sections are still empty", async () => {
+    it("bails out when sections are still empty without dispatching ATTEMPT_SUBMIT", async () => {
       mockMachineState.context.sectionStatus.productInformation.isValid = true;
       // Other three intentionally left isValid=false.
 
@@ -876,11 +875,9 @@ describe("WarrantyClaim", () => {
       mockSend.mockClear();
       fireEvent.click(screen.getByTestId("btn-submit"));
 
-      // ATTEMPT_SUBMIT must always fire — it's how the machine paints
-      // missing sections red.
-      expect(mockSend).toHaveBeenCalledWith({ type: "ATTEMPT_SUBMIT" });
       // SUBMIT must NOT fire — the form isn't ready.
       const sentTypes = mockSend.mock.calls.map(([c]) => c?.type);
+      expect(sentTypes).not.toContain("ATTEMPT_SUBMIT");
       expect(sentTypes).not.toContain("SUBMIT");
     });
   });

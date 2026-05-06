@@ -74,6 +74,12 @@ modus-wc-collapse .modus-wc-collapse modus-wc-icon {
   border-color: var(--current-field-border-color);
 }
 
+.form-section-autocomplete-wrapper[data-field-message-type="error"]
+  modus-wc-autocomplete
+  .modus-wc-input-bordered {
+  border-width: 2px !important;
+}
+
 modus-wc-autocomplete.modus-wc-autocomplete .modus-wc-menu {
   border-radius: 0.7rem;
   max-height: 9rem;

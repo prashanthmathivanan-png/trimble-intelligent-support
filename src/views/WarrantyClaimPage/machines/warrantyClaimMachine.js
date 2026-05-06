@@ -349,11 +349,9 @@ export const warrantyClaimMachine = createMachine(
         const sectionStatus = { ...ctx.context.sectionStatus };
         const touched = ctx.context.touched || {};
 
-        // Only flag a section as visually "invalid" once the user has either
-        // touched it or attempted to submit. Otherwise we just clear isValid
-        // so we don't punish exploration.
-        const shouldShowInvalid =
-          touched[section] === true || ctx.context.submitAttempted === true;
+        // Only flag a section as visually "invalid" once the user has
+        // touched (visited / scrolled through) it.
+        const shouldShowInvalid = touched[section] === true;
 
         sectionStatus[section] = {
           ...sectionStatus[section],

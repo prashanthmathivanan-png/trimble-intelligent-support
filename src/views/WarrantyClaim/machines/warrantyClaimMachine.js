@@ -378,14 +378,12 @@ export const warrantyClaimMachine = createMachine(
         const section = event.section;
         if (!section) return ctx.context;
 
-        // Visually flag the section red only if the user has shown they've
-        // engaged with it — touched (scroll/click/expand) or submit attempt.
-        // Otherwise we just clear isValid silently so dependent sections
-        // re-disable correctly without painting red over still-undiscovered
-        // territory.
+        // Visually flag the section red only after the user has touched
+        // (scrolled past / clicked / expanded) that section. Otherwise we
+        // clear isValid silently so dependent sections re-disable correctly
+        // without painting red over still-undiscovered territory.
         const touched = ctx.context.touched || {};
-        const submitAttempted = ctx.context.submitAttempted === true;
-        const shouldShowInvalid = touched[section] === true || submitAttempted;
+        const shouldShowInvalid = touched[section] === true;
 
         let sectionStatus = {
           ...ctx.context.sectionStatus,

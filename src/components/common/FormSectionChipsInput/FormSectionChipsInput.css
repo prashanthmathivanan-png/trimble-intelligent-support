@@ -73,3 +73,8 @@
   color: #6a6e79;
   flex-shrink: 0;
 }
+
+.chips-input-field[data-field-message-type="error"] .chips-input-container {
+  border-color: var(--current-field-border-color);
+  border-width: 2px;
+}

@@ -28,6 +28,12 @@ modus-wc-date .modus-wc-date-input {
   border-color: var(--current-field-border-color);
 }
 
+.form-section-date-wrapper[data-field-message-type="error"]
+  modus-wc-date
+  .modus-wc-date-input {
+  border-width: 2px !important;
+}
+
 modus-wc-date .date-input-container .calendar-icon-button {
   right: 0.8rem;
 }

@@ -1,5 +1,4 @@
 import {
-  ModusWcIcon,
   ModusWcProgress,
   ModusWcTypography,
 } from "@trimble-oss/moduswebcomponents-react";
@@ -9,7 +8,7 @@ import "./HorizontalStepper.css";
  * Horizontal step indicator built on top of `ModusWcProgress`.
  *
  * Each segment can be in one of four visual states (priority order):
- *   1. `step.isInvalid` (red 100% + alert icon) — "you skipped this".
+ *   1. `step.isInvalid` (red 100%)              — "you skipped this".
  *   2. `step.isValid`   (blue 100%)             — "you completed this".
  *   3. `progressValues[i]` 0–100 (grey)         — scroll-driven fill.
  *   4. `currentStep` fallback (binary, blue)    — the original behavior
@@ -79,13 +78,6 @@ const HorizontalStepper = ({ steps, currentStep, progressValues }) => {
               variant="default"
             />
             <div className="horizontal-stepper-label-row">
-              {state === "invalid" && (
-                <ModusWcIcon
-                  name="alert"
-                  size="xs"
-                  customClass="horizontal-stepper-alert-icon"
-                />
-              )}
               <ModusWcTypography
                 customClass="horizontal-stepper-description"
                 size="xs"

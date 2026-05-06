@@ -37,7 +37,6 @@ const WarrantyClaimPage = () => {
     () => state?.context?.expanded || {},
     [state?.context?.expanded],
   );
-  const submitAttempted = state?.context?.submitAttempted || false;
   const navigate = useNavigate();
   const containerRef = useRef(null);
   const progressBarRef = useRef(null);
@@ -54,6 +53,7 @@ const WarrantyClaimPage = () => {
     customer: null,
     expenses: null,
   });
+  const scrollTouchedRef = useRef({});
 
   const setSectionRef = useCallback(
     (id) => (node) => {
@@ -162,13 +162,23 @@ const WarrantyClaimPage = () => {
 
   const handleSectionInView = useCallback(
     (section) => {
-      // Scrolling a section into view counts as a "touched" interaction too;
-      // this lets users skim the whole form first, then come back and have
-      // the missed sections lit up red on Submit.
-      send({ type: "SECTION_TOUCHED", section });
+      // Keep this callback side-effect free for scroll-driven touching.
+      // We now mark sections touched only once they are actually scrolled
+      // through (see sectionProgress watcher below).
     },
-    [send],
+    [],
   );
+
+  useEffect(() => {
+    SECTION_META.forEach(({ id }) => {
+      const progress = sectionProgress[id];
+      if (typeof progress !== "number") return;
+      if (progress < 0.98) return;
+      if (scrollTouchedRef.current[id]) return;
+      scrollTouchedRef.current[id] = true;
+      send({ type: "SECTION_TOUCHED", section: id });
+    });
+  }, [sectionProgress, send]);
 
   const scrollToSection = useCallback((sectionId) => {
     const node = sectionRefs.current[sectionId];
@@ -219,11 +229,6 @@ const WarrantyClaimPage = () => {
   );
 
   const handleSubmit = async () => {
-    // Always flag submit-attempted so any still-empty section flips to red
-    // (and stays red until completed). This is the moment we earn the right
-    // to show validation noise everywhere.
-    send({ type: "ATTEMPT_SUBMIT" });
-
     if (!allSectionsValid) {
       // Scroll to the first invalid section so the user sees what's missing.
       const firstInvalid = SECTION_META.find(
@@ -338,7 +343,7 @@ const WarrantyClaimPage = () => {
               isExpanded={isSectionExpanded("productInformation")}
               onToggle={() => handleSectionToggle("productInformation")}
               send={send}
-              showAllErrors={submitAttempted}
+              showAllErrors={!!sectionStatus.productInformation?.isInvalid}
             />
           </div>
           <div
@@ -355,7 +360,7 @@ const WarrantyClaimPage = () => {
               onToggle={() => handleSectionToggle("problemDescription")}
               machineState={state}
               send={send}
-              showAllErrors={submitAttempted}
+              showAllErrors={!!sectionStatus.problemDescription?.isInvalid}
             />
           </div>
           <div className="form-section" ref={setSectionRef("requestor")}>
@@ -369,7 +374,7 @@ const WarrantyClaimPage = () => {
               onToggle={() => handleSectionToggle("requestor")}
               machineState={state}
               send={send}
-              showAllErrors={submitAttempted}
+              showAllErrors={!!sectionStatus.requestor?.isInvalid}
             />
           </div>
           <div className="form-section" ref={setSectionRef("customer")}>
@@ -383,7 +388,7 @@ const WarrantyClaimPage = () => {
               onToggle={() => handleSectionToggle("customer")}
               machineState={state}
               send={send}
-              showAllErrors={submitAttempted}
+              showAllErrors={!!sectionStatus.customer?.isInvalid}
             />
           </div>
           <div className="form-section" ref={setSectionRef("expenses")}>
@@ -398,7 +403,7 @@ const WarrantyClaimPage = () => {
               machineState={state}
               send={send}
               isLast={true}
-              showAllErrors={submitAttempted}
+              showAllErrors={!!sectionStatus.expenses?.isInvalid}
             />
           </div>
         </div>

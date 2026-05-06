@@ -16,3 +16,9 @@ modus-wc-input-label .modus-wc-input-label.modus-wc-input-label-size-md {
   textarea {
   border-color: var(--current-field-border-color);
 }
+
+.form-section-textarea-wrapper[data-field-message-type="error"]
+  modus-wc-textarea
+  textarea {
+  border-width: 2px !important;
+}

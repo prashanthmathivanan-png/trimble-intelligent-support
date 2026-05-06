@@ -75,5 +75,15 @@ modus-wc-text-input .modus-wc-input input {
 .form-section-input-wrapper[data-field-message-type]
   modus-wc-text-input
   .modus-wc-input {
-  border-color: var(--current-field-border-color);
+  border-color: var(--current-field-border-color) !important;
+}
+
+.form-section-input-wrapper[data-field-message-type="error"]
+  modus-wc-text-input
+  .modus-wc-input,
+.form-section-input-wrapper[data-field-message-type="error"]
+  modus-wc-text-input
+  .modus-wc-input:focus-within {
+  border-color: var(--current-field-border-color) !important;
+  border-width: 2px !important;
 }

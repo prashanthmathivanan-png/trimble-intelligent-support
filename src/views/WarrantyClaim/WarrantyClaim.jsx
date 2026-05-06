@@ -31,7 +31,6 @@ const WarrantyClaim = () => {
 
   const sectionStatus = state?.context?.sectionStatus || {};
   const activeModal = state?.context?.ui?.activeModal || null;
-  const submitAttempted = state?.context?.submitAttempted === true;
 
   const [showOverlay, setShowOverlay] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -189,9 +188,10 @@ const WarrantyClaim = () => {
   // from disabled→enabled (handled in the validity-watcher effect below).
   const touchedDispatchedRef = useRef({});
   // Threshold (0-1) of per-section scroll-through progress at which we
-  // consider the user has "touched" the section. 5% means a brief glance
-  // counts; bumped above 0 so the very first paint doesn't fire it.
-  const TOUCH_THRESHOLD = 0.05;
+  // consider the user has "touched" (passed) the section.
+  // Keep this slightly below 1 so real-world layout rounding doesn't block
+  // the transition to touched/invalid.
+  const TOUCH_THRESHOLD = 0.95;
 
   const computeProgress = useCallback(() => {
     const container = mainContentRef.current;
@@ -217,8 +217,12 @@ const WarrantyClaim = () => {
       // threshold for an enabled section. The machine itself ignores
       // touches against disabled sections, but we also dedupe here to
       // avoid spamming events on every animation frame.
+      const passedViewportTop = rect.top <= containerRect.top + 4;
+      const crossedThreshold = pct / 100 >= TOUCH_THRESHOLD;
+      const hasUserScrolled = scrollTop > 0;
       if (
-        pct / 100 >= TOUCH_THRESHOLD &&
+        hasUserScrolled &&
+        (crossedThreshold || passedViewportTop) &&
         !step.isDisabled &&
         !touchedDispatchedRef.current[step.id]
       ) {
@@ -345,12 +349,6 @@ const WarrantyClaim = () => {
   }, []);
 
   const handleSubmit = async () => {
-    // Always tell the machine the user *attempted* to submit. This paints
-    // every still-empty enabled section red regardless of whether the
-    // user has touched it. If anything is missing, scroll them to the
-    // first one so they don't have to hunt.
-    send({ type: "ATTEMPT_SUBMIT" });
-
     if (!allSectionsValid) {
       const firstInvalidId = [
         "productInformation",
@@ -638,10 +636,7 @@ const WarrantyClaim = () => {
                     draftData={draftData?.productInformation}
                     draftLoadingStatus={draftLoadingStatus}
                     markSectionAsLoaded={markSectionAsLoaded}
-                    showAllErrors={
-                      submitAttempted ||
-                      !!sectionStatus.productInformation?.isInvalid
-                    }
+                    showAllErrors={!!sectionStatus.productInformation?.isInvalid}
                   />
                 </div>
 
@@ -662,7 +657,6 @@ const WarrantyClaim = () => {
                         draftLoadingStatus={draftLoadingStatus}
                         markSectionAsLoaded={markSectionAsLoaded}
                         showAllErrors={
-                          submitAttempted ||
                           !!sectionStatus.problemDescription?.isInvalid
                         }
                       />
@@ -680,10 +674,7 @@ const WarrantyClaim = () => {
                         draftData={draftData?.requestor}
                         draftLoadingStatus={draftLoadingStatus}
                         markSectionAsLoaded={markSectionAsLoaded}
-                        showAllErrors={
-                          submitAttempted ||
-                          !!sectionStatus.requestor?.isInvalid
-                        }
+                        showAllErrors={!!sectionStatus.requestor?.isInvalid}
                       />
                     </div>
 
@@ -699,10 +690,7 @@ const WarrantyClaim = () => {
                         draftData={draftData?.expenses}
                         draftLoadingStatus={draftLoadingStatus}
                         markSectionAsLoaded={markSectionAsLoaded}
-                        showAllErrors={
-                          submitAttempted ||
-                          !!sectionStatus.expenses?.isInvalid
-                        }
+                        showAllErrors={!!sectionStatus.expenses?.isInvalid}
                       />
                     </div>
                   </>

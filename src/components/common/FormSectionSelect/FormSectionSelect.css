@@ -42,6 +42,12 @@ modus-wc-select .modus-wc-select-sm {
   border-color: var(--current-field-border-color);
 }
 
+.form-section-select-wrapper[data-field-message-type="error"]
+  modus-wc-select
+  select {
+  border-width: 2px !important;
+}
+
 .form-section-select-wrapper.loading modus-wc-select select {
   appearance: none;
   -webkit-appearance: none;

@@ -183,13 +183,6 @@ const SectionProgress = ({
                     customClass="section-progress-icon"
                   />
                 )}
-                {status.isInvalid && !status.isValid && (
-                  <ModusWcIcon
-                    name="alert"
-                    size="xs"
-                    customClass="section-progress-icon"
-                  />
-                )}
                 <ModusWcTypography
                   size="xs"
                   weight="semibold"

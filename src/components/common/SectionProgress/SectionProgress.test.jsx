@@ -231,7 +231,7 @@ describe("SectionProgress", () => {
     expect(screen.getByTestId("modus-icon-check_circle")).toBeInTheDocument();
   });
 
-  it("renders the alert icon for invalid sections", () => {
+  it("does not render the alert icon for invalid sections", () => {
     const { sections } = buildSections();
     render(
       <SectionProgress
@@ -239,7 +239,7 @@ describe("SectionProgress", () => {
         sectionStatus={{ b: { isInvalid: true } }}
       />,
     );
-    expect(screen.getByTestId("modus-icon-alert")).toBeInTheDocument();
+    expect(screen.queryByTestId("modus-icon-alert")).not.toBeInTheDocument();
   });
 
   it("exposes aria-valuenow matching the completion count", () => {

@@ -266,8 +266,8 @@ describe("HorizontalStepper", () => {
 
   // -------------------------------------------------------------------
   // Per-step `isInvalid`: highest priority signal. A skipped section on
-  // the free-scroll page should always read as a solid red bar with an
-  // alert icon next to its label, regardless of scroll progress.
+  // the free-scroll page should always read as a solid red bar with a
+  // red label, regardless of scroll progress.
   // -------------------------------------------------------------------
   describe("invalid step rendering", () => {
     const stepsWithInvalid = [
@@ -300,13 +300,11 @@ describe("HorizontalStepper", () => {
       );
     });
 
-    it("renders an alert icon for invalid steps and not for valid ones", () => {
+    it("does not render any icon for invalid steps", () => {
       render(
         <HorizontalStepper steps={stepsWithInvalid} currentStep={1} />,
       );
-      const icons = screen.getAllByTestId("modus-wc-icon");
-      expect(icons).toHaveLength(1);
-      expect(icons[0]).toHaveAttribute("data-name", "alert");
+      expect(screen.queryAllByTestId("modus-wc-icon")).toHaveLength(0);
     });
 
     it("uses an explanatory aria-label on the invalid progress bar", () => {
