@@ -1,0 +1,368 @@
+@import "../FieldMessageStyles/field-message-styles.css";
+
+.table-wizard-container {
+  width: 100%;
+}
+
+.table-wizard-container.disabled {
+  pointer-events: auto;
+}
+
+/* Label */
+.table-wizard-label {
+  color: #6a6e79;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.table-wizard-label .table-wizard-text-size {
+  font-size: var(--font-form-labels-size, 14px);
+  font-weight: var(--font-form-labels-weight, 700);
+  line-height: var(--font-form-labels-line-height, 24px);
+}
+
+.table-wizard-required {
+  color: #da212c;
+  font-weight: 600;
+}
+
+.table-wizard-text-size {
+  font-size: 0.875rem;
+}
+
+/* Wrapper */
+.table-wizard-wrapper {
+  border: 0.15rem solid #f1f1f6;
+  border-radius: 0.6rem;
+  overflow: visible;
+  scrollbar-width: thin;
+  background-color: #ffffff;
+}
+
+/* When summary is present, adjust wrapper to not have bottom radius */
+.table-wizard-wrapper:has(.table-wizard-collapsible-summary) {
+  border-radius: 0.6rem;
+  overflow: visible;
+}
+
+/* Table Container - Only this scrolls */
+.table-wizard-table-container {
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: thin;
+}
+
+/* Table */
+.table-wizard-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* Table Title Section */
+.table-wizard-title-section {
+  background-color: #fff;
+}
+
+.table-wizard-title-cell {
+  padding: 0.7rem 1rem;
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  border-bottom: 0.15rem solid #f1f1f6;
+  color: #252a2e;
+}
+
+/* Table Header */
+.table-wizard-th {
+  padding: 0.75rem 0.3rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #252a2e;
+  border-top: none;
+}
+
+.table-wizard-th:first-child {
+  border-left: none;
+}
+
+.table-wizard-th:last-child {
+  border-right: none;
+}
+
+.table-wizard-row-number-header {
+  width: 20px;
+  padding: 0.7rem 0.3rem;
+  text-align: center;
+}
+
+/* Table Body */
+.table-wizard-tbody {
+  background-color: #ffffff;
+}
+
+.table-wizard-row {
+  transition: background-color 0.15s ease;
+  border: none;
+  border-bottom: 0.15rem solid #f1f1f6;
+  height: auto;
+  min-height: fit-content;
+}
+
+.table-wizard-bold-row {
+  font-weight: bold;
+}
+
+.table-wizard-row:last-child {
+  border-bottom: none;
+}
+
+.table-wizard-row:hover {
+  background-color: #f8f9fa;
+}
+
+.table-wizard-td {
+  padding: 0.7rem 0.3rem;
+  font-size: 0.875rem;
+  color: #464b52;
+  vertical-align: top;
+  border: none;
+  border-right: 0.15rem solid #f1f1f6;
+  text-align: center;
+  overflow: visible;
+  max-width: 0;
+}
+
+.table-wizard-td > * {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.table-wizard-td:last-child {
+  border-right: none;
+}
+
+.table-wizard-row-number {
+  text-align: center;
+  font-weight: 500;
+  padding: 0.7rem 0.3rem;
+}
+
+/* Cell Content */
+.table-wizard-cell-value {
+  display: block;
+  word-break: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Cell with inline actions */
+.table-wizard-cell-with-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.table-wizard-cell-content {
+  flex: 1 1 auto;
+  text-align: center;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.table-wizard-cell-content-field {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  gap: 0.25rem;
+  min-height: fit-content;
+}
+
+.table-wizard-cell-content-field-with-message .feedback-without-icon-wrapper {
+  position: relative;
+  top: 0.25rem;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  word-wrap: break-word;
+  min-height: fit-content;
+}
+
+.table-wizard-cell-content > * {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.table-wizard-inline-actions {
+  display: flex;
+  gap: 0.1rem;
+  flex-shrink: 0;
+}
+
+.table-wizard-inline-actions modus-wc-icon {
+  cursor: pointer;
+}
+
+/* Row Actions */
+.table-wizard-actions-cell {
+  text-align: center;
+}
+
+.table-wizard-actions-cell-align-left {
+  padding-left: 1rem;
+  text-align: left;
+}
+
+.table-wizard-actions-cell-align-right {
+  padding-right: 1rem;
+  text-align: right;
+}
+
+.table-wizard-row-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Add Button Row */
+.table-wizard-add-row {
+  background-color: white;
+  width: 100%;
+}
+
+.table-wizard-add-row.has-data {
+  background-color: #f1f1f6;
+}
+
+/* When summary is present, adjust border radius */
+.table-wizard-add-row.with-summary {
+  border-radius: 0;
+  border-bottom: none;
+}
+
+.table-wizard-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  background-color: transparent;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.table-wizard-add-btn:active:not(:disabled) {
+  background-color: #e0e1e9;
+}
+
+.table-wizard-add-btn:disabled {
+  color: #e0e1e9;
+  cursor: not-allowed;
+}
+
+.table-wizard-add-icon {
+  flex-shrink: 0;
+}
+
+.table-wizard-add-text {
+  font-weight: 500;
+}
+
+/* Collapsible Summary Container */
+.table-wizard-collapsible-summary {
+  border-radius: 0 0 0.7rem 0.7rem;
+  background-color: red;
+}
+
+/* Field Messages */
+.table-wizard-message {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.813rem;
+  border-radius: 4px;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.table-wizard-message-error {
+  background-color: #fbd4d7;
+}
+
+.table-wizard-message-warning {
+  background-color: #fff5e4;
+}
+
+.table-wizard-message-success {
+  background-color: #e6f7ed;
+  color: #006638;
+  border-left: 3px solid #1e8a44;
+}
+
+.table-wizard-message-info {
+  background-color: #e6f4ff;
+  color: #0063a3;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 14px 0 rgba(0, 99, 163, 0.08);
+  border-radius: 0.5rem;
+}
+
+.table-wizard-message-info::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 50%;
+  background: linear-gradient(90deg, transparent, #dcedf9 60%, transparent 100%);
+  animation: pulse-left-to-right 2s infinite;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Info text */
+.table-wizard-info {
+  margin-top: 0.5rem;
+  font-size: 0.813rem;
+  color: #6a6e79;
+  font-style: italic;
+}
+
+.table-wizard-add-row[data-field-message-type] {
+  border-radius: 0.6rem;
+  border: 0.14rem solid var(--current-field-border-color);
+}
+
+@keyframes pulse-left-to-right {
+  0% {
+    left: -45%;
+    opacity: 0.2;
+  }
+  25% {
+    opacity: 0.6;
+  }
+  60% {
+    left: 70%;
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}

@@ -1,0 +1,17 @@
+---
+description: "Coding standards for all SEP Frontend code"
+alwaysApply: true
+---
+
+# SEP Frontend — Coding Standards
+
+- Follow the **DRY** principle — extract shared logic into utils or hooks
+- Use **early returns** to reduce nesting and cyclomatic complexity
+- Write complete, production-ready code — no placeholder `TODO` or `FIXME` comments
+- Prefix event handlers with `handle` (e.g., `handleClick`, `handleSubmit`, `handleInputChange`)
+- Use **descriptive, intention-revealing** names for components, hooks, and constants
+- Add `aria-label`, `tabIndex`, and keyboard handlers (`onKeyDown` for Enter/Space) on all interactive elements
+- No inline `<style>` tags — use CSS files or utility classes
+- Prefer named exports for services and utilities, default exports for page/view components
+- Use `import.meta.env.VITE_*` for environment variables, accessed via `get()` from `prod-config`
+- ESLint flat config is enforced — unused vars prefixed with `_` are allowed, capitalized constants are ignored

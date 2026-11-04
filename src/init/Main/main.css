@@ -1,0 +1,36 @@
+@import "@trimble-oss/moduswebcomponents/modus-wc-styles.css";
+
+/*
+ * Outlined icon font — loaded from the locally installed @trimble-oss/modus-icons@1.21.0 package.
+ * The ModusWcIcon component (no shadow DOM) applies class "modus-icons-outlined" to its <i> element
+ * when variant="outlined" is set. The component's internal CSS only handles font-size; font-family
+ * and ligature settings must be provided externally via the class below.
+ */
+@font-face {
+  font-family: "modus-icons-outlined";
+  src:
+    url("@trimble-oss/modus-icons/dist/modus-outlined/fonts/modus-icons.woff2") format("woff2"),
+    url("@trimble-oss/modus-icons/dist/modus-outlined/fonts/modus-icons.woff") format("woff");
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+}
+
+.modus-icons-outlined {
+  font-family: "modus-icons-outlined";
+  font-style: normal;
+  font-weight: normal;
+  font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root {
+  --font-family: "Open Sans", sans-serif;
+}
+
+/* Modus Overwrites */
+:root {
+  --modus-wc-spacing-2xl: 1rem;
+}

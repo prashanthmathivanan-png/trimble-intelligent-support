@@ -1,0 +1,15 @@
+.notification-toast-container {
+  position: fixed;
+  top: calc(66px + var(--homepage-banner-height, 0px));
+  right: 10px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 280px;
+  transition: top 0.25s ease-in-out;
+}
+
+.notification-toast-item {
+  animation: slideInRight 0.3s ease-out;
+}

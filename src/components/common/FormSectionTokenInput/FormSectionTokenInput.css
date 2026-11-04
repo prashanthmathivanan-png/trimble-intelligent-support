@@ -1,0 +1,55 @@
+@import "../FieldMessageStyles/field-message-styles.css";
+
+.token-input-field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.token-input-label {
+  font-size: var(--font-form-labels-size, 14px);
+  font-weight: var(--font-form-labels-weight, 700);
+  line-height: var(--font-form-labels-line-height, 24px);
+  color: #6a6e79;
+  margin-bottom: 0.25rem;
+}
+
+.token-input-required {
+  color: #da212c;
+  margin-left: 0.125rem;
+}
+
+.token-input-container {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  min-height: 2rem;
+  border: 1px solid #585c65;
+  border-radius: 8px;
+}
+
+.token-input-container.disabled {
+  background: #f1f1f6;
+  border-color: #b7b9c3;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Make the inner Modus text input blend into the container (borderless / flush). */
+.token-input-text {
+  flex: 1;
+  min-width: 6rem;
+}
+
+.token-input-text modus-wc-text-input .modus-wc-input,
+.token-input-container .token-input-text .modus-wc-input {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.token-input-field[data-field-message-type] .token-input-container {
+  border-color: var(--current-field-border-color);
+  box-shadow: 0 0 0 1px var(--current-field-border-color) inset;
+}

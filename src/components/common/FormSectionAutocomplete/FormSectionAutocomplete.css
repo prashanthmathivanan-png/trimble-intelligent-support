@@ -1,0 +1,179 @@
+@import "../FieldMessageStyles/field-message-styles.css";
+
+.form-section-autocomplete-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.form-section-autocomplete-wrapper modus-wc-autocomplete {
+  position: relative;
+}
+
+.form-section-autocomplete-wrapper [slot="custom-icon"] > svg {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.5rem;
+  top: auto;
+  z-index: 3;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.form-section-autocomplete-wrapper [slot="custom-icon"] > modus-wc-icon {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.5rem;
+  top: auto;
+  z-index: 3;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.form-section-autocomplete-wrapper [slot="custom-icon"] > modus-wc-loader {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.5rem;
+  top: auto;
+  z-index: 3;
+}
+
+/* Modus overwrites */
+modus-wc-autocomplete.modus-wc-autocomplete .modus-wc-input-bordered {
+  border-radius: 0.5rem;
+}
+
+modus-wc-autocomplete.modus-wc-autocomplete .modus-wc-input-label {
+  font-size: var(--font-form-labels-size, 14px);
+  font-weight: var(--font-form-labels-weight, 700);
+  line-height: var(--font-form-labels-line-height, 24px);
+  color: #6a6e79;
+  padding-bottom: 0.5rem;
+}
+
+modus-wc-input-label .modus-wc-input-label.modus-wc-input-label-size-sm {
+  font-size: var(--font-form-labels-size, 14px);
+}
+
+modus-wc-collapse .modus-wc-collapse modus-wc-icon {
+  margin-inline-end: 0;
+}
+
+.modus-wc-menu-item-labels {
+  font-size: 0.8rem;
+  color: #585c65;
+}
+
+modus-wc-menu-item.autocomplete-limit-notice {
+  pointer-events: none;
+}
+
+modus-wc-menu-item.autocomplete-limit-notice .modus-wc-menu-item-labels div {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #6a6e79;
+  text-align: center;
+  white-space: normal;
+}
+
+.form-section-autocomplete-wrapper:not([data-field-message-type])
+  modus-wc-autocomplete
+  .modus-wc-input-bordered:has(> input:not([disabled])) {
+  border-color: #585c65;
+}
+
+.form-section-autocomplete-wrapper[data-field-message-type]
+  modus-wc-autocomplete
+  .modus-wc-input-bordered {
+  border-color: var(--current-field-border-color);
+  box-shadow: 0 0 0 1px var(--current-field-border-color) inset;
+}
+
+modus-wc-autocomplete.modus-wc-autocomplete .modus-wc-menu {
+  border-radius: 0.7rem;
+  max-height: 9rem;
+  z-index: 1000;
+  scrollbar-width: thin;
+}
+
+modus-wc-menu-item.load-more-item .modus-wc-menu-item-labels div {
+  font-weight: lighter;
+}
+
+modus-wc-menu-item.pagination-button {
+  display: inline-block;
+  width: 50%;
+  vertical-align: top;
+}
+
+modus-wc-menu-item.pagination-button.pagination-single {
+  width: 100%;
+}
+
+modus-wc-menu-item.pagination-button .modus-wc-menu-item {
+  border-radius: 0;
+}
+
+modus-wc-menu-item.pagination-button.pagination-prev:not(.pagination-single) .modus-wc-menu-item {
+  border-right: 1px solid #e0e0e0;
+  border-bottom-left-radius: 0.7rem;
+}
+
+modus-wc-menu-item.pagination-button.pagination-next:not(.pagination-single) .modus-wc-menu-item {
+  border-bottom-right-radius: 0.7rem;
+}
+
+modus-wc-menu-item.pagination-button.pagination-single .modus-wc-menu-item {
+  border-bottom-left-radius: 0.7rem;
+  border-bottom-right-radius: 0.7rem;
+}
+
+modus-wc-menu-item.pagination-button .modus-wc-menu-item-labels div {
+  font-weight: 500;
+  text-align: center;
+  color: #0063a3;
+}
+
+modus-wc-menu-item.pagination-button button:hover {
+  background-color: #f0f7ff;
+}
+
+modus-wc-menu-item.pagination-button button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+modus-wc-menu-item.pagination-button button:disabled:hover {
+  background-color: transparent;
+}
+
+modus-wc-autocomplete.modus-wc-autocomplete
+  .modus-wc-autocomplete-no-results
+  .icon-label
+  .modus-wc-autocomplete-search-icon {
+  display: none;
+}
+
+.form-section-autocomplete-wrapper[data-autocomplete-variant="serial"]
+  modus-wc-autocomplete.modus-wc-autocomplete
+  .modus-wc-autocomplete-no-results
+  .icon-label {
+  justify-content: flex-start;
+}
+
+.form-section-autocomplete-wrapper[data-autocomplete-variant="serial"]
+  modus-wc-autocomplete.modus-wc-autocomplete
+  .modus-wc-autocomplete-no-results
+  .icon-label
+  .label {
+  font-weight: 400;
+  color: #6a6e79;
+}
+
+.form-section-autocomplete-wrapper .modus-wc-input-disabled,
+.modus-wc-input:disabled,
+.modus-wc-input:has(> input[disabled]),
+.modus-wc-input[disabled] {
+  background-color: #f1f1f6;
+  border-color: #f1f1f6;
+}

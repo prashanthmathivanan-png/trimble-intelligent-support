@@ -1,0 +1,21 @@
+---
+description: "Use when working with authentication, authorization, login, logout, tokens, permissions, or access control. Apply when the user mentions 'auth', 'login', 'token', 'guard', 'permission', 'unauthorized', 'redirect to login', or 'protected route'."
+globs: ["src/auth/**/*.jsx", "src/auth/**/*.js", "src/guard/**/*.jsx", "src/guard/**/*.js"]
+alwaysApply: false
+---
+
+# Authentication & AuthGuard
+
+## Coding Patterns
+
+- Protected route elements should be wrapped with `<AuthGuard>`
+- Use `tokenService.getValidAccessToken()` for auth checks and `tokenService.getAuthHeader()` for API auth headers
+- Use `checkPermissions()` / `validateAccess()` from permission utils for authorization checks
+- Use storage utility wrappers (`getItem`, `setItem`) instead of raw direct storage calls in auth flows
+
+## Rules
+
+- NEVER bypass `AuthGuard` for protected routes
+- NEVER store tokens in plain JS variables — use `TokenService`
+- Always handle the `null` token case (redirect, don't crash)
+- `savedRedirectTo` in localStorage stores the path to return to after auth

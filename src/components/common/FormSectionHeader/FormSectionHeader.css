@@ -1,0 +1,26 @@
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.section-header-number {
+  font-size: var(--font-section-number-size, 60px);
+  font-weight: var(--font-section-number-weight, 300);
+  line-height: var(--font-section-number-line-height, 72px);
+  color: #e0e0e0;
+}
+
+.section-header-title {
+  font-size: var(--font-headline-size, 24px);
+  font-weight: var(--font-headline-weight, 400);
+  line-height: var(--font-headline-line-height, 36px);
+  color: #6a6e79;
+}
+
+.section-header-description {
+  font-size: var(--font-section-caption-size, 14px);
+  font-weight: var(--font-section-caption-weight, 400);
+  line-height: var(--font-section-caption-line-height, 16px);
+  color: #6a6e79;
+}

@@ -1,0 +1,167 @@
+.cases-table-wrapper {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.cases-table-wrapper .table-container,
+.cases-table-wrapper .modus-wc-overflow-x-auto {
+  overflow: visible;
+  width: 100%;
+}
+
+.modus-wc-table {
+  border-collapse: separate !important;
+  border-spacing: 0;
+  border-radius: 0.375rem;
+  overflow: hidden;
+}
+
+.modus-wc-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: #ffffff;
+}
+
+.modus-wc-table thead th:first-child {
+  border-top-left-radius: 0.375rem;
+}
+
+.modus-wc-table thead th:last-child {
+  border-top-right-radius: 0.375rem;
+}
+
+.modus-wc-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 0.375rem;
+}
+
+.modus-wc-table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 0.375rem;
+}
+
+.modus-wc-table.modus-wc-table.modus-wc-table-density-comfortable th {
+  color: black;
+  padding: 0.85rem 0.8rem;
+}
+
+.modus-wc-table.modus-wc-table.modus-wc-table-density-comfortable td {
+  color: #171c1e;
+  padding: 0.475rem 0.8rem;
+}
+
+.modus-table-fullwidth {
+  width: 100%;
+}
+
+/* Status Badge Colors */
+
+/* Success badge - Closed */
+.status-badge-closed {
+  background: rgba(224, 236, 207, 0.8);
+  border: 0.5px solid #006638;
+  color: #006638;
+}
+.status-badge-closed.modus-wc-badge.modus-wc-badge-counter {
+  color: #006638;
+}
+
+/* Error badges - Rejected */
+.status-badge-rejected {
+  background: rgba(251, 212, 215, 0.8);
+  border: 0.5px solid #ab1f26;
+  color: #ab1f26;
+}
+
+/* Info badge - In-Progress, Approved */
+.status-badge-in-progress,
+.status-badge-approved {
+  background: rgba(220, 237, 249, 0.5);
+  border: 0.5px solid #0063a3;
+}
+
+/* Neutral badge - New */
+.status-badge-new {
+  background: #f1f1f6;
+  border: 0.5px solid #6a6e79;
+}
+
+/* Warning badges - New, Waiting On Customer */
+.status-badge-escalated,
+.status-badge-waiting {
+  background: rgba(255, 245, 228, 0.6);
+  border: 0.5px solid #e49325;
+}
+
+/* Default badge */
+.status-badge-default {
+  background: #f1f1f6;
+  border: 0.5px solid #6a6e79;
+  color: #6a6e79;
+}
+
+/* Specific selectors for Modus web component badge colors */
+.status-badge-rejected.modus-wc-badge.modus-wc-badge-counter {
+  color: #ab1f26;
+}
+
+.status-badge-in-progress.modus-wc-badge.modus-wc-badge-counter,
+.status-badge-approved.modus-wc-badge.modus-wc-badge-counter {
+  color: #0063a3;
+}
+
+.status-badge-new.modus-wc-badge.modus-wc-badge-counter,
+.status-badge-default.modus-wc-badge.modus-wc-badge-counter {
+  color: #6a6e79;
+}
+
+.status-badge-escalated.modus-wc-badge.modus-wc-badge-counter,
+.status-badge-waiting.modus-wc-badge.modus-wc-badge-counter {
+  color: #e49325;
+}
+
+.status-badge-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+modus-wc-badge .modus-wc-badge.modus-wc-badge-counter {
+  white-space: normal;
+  overflow: visible;
+  max-width: 100%;
+  height: auto;
+  min-height: 1.5rem;
+  line-height: 1.2;
+  text-align: center;
+  padding: 0.125rem 0.5rem;
+  box-sizing: border-box;
+}
+
+modus-wc-table {
+  width: 100%;
+}
+
+.cases-table-wrapper modus-wc-table,
+.cases-table-wrapper .modus-wc-table {
+  overflow: visible;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  border-radius: 0;
+}
+
+.cases-table-wrapper .modus-wc-table table {
+  min-width: 64rem;
+}
+
+modus-wc-progress.modus-wc-progress-container .modus-wc-progress {
+  color: #252a2e;
+}
+
+.cases-table-search modus-wc-text-input {
+  width: 25%;
+}

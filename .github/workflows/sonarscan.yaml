@@ -1,0 +1,27 @@
+---
+# SonarQube Code Quality Scan workflow
+name: "Code Quality Scan"
+
+"on":
+  push:
+    branches:
+      - "develop"
+      - "release/**"
+
+permissions:
+  contents: "read"
+
+jobs:
+  sonarQubeScan:
+    name: "Run SonarQube Scan"
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Run SonarQube Scan"
+        uses: "trimble-oss/xops-reusable-action/sonarqube-scan@main"
+        with:
+          sonar-host-url: "${{ secrets.SONAR_HOST_URL }}"
+          sonar-token: "${{ secrets.SONAR_TOKEN }}"
+          sonar-project-key: "GlobalServices.SmartEntryPortal:Smart_Entry_Portal_Frontend"
+          assign-quality-profile: "true"
+          github-token: "${{ secrets.GITHUB_TOKEN }}"
+...

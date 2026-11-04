@@ -1,0 +1,27 @@
+---
+description: "Use when creating or modifying UI elements, buttons, inputs, modals, tables, icons, loaders, or any visual component. Apply when the user mentions 'Modus', 'design system', 'component library', 'UI element', 'form input', 'add a button', or 'style a component'."
+globs: ["src/components/**/*.jsx", "src/components/**/*.css"]
+alwaysApply: false
+---
+
+# Modus Component Library Rules
+
+## Import Pattern
+
+```jsx
+import { ModusWcButton, ModusWcTextInput, ModusWcIcon } from "@trimble-oss/moduswebcomponents-react";
+```
+
+- Use React wrappers from `@trimble-oss/moduswebcomponents-react` (not raw custom elements) wherever available
+- Raw custom elements (e.g., `<modus-wc-loader>`) are acceptable only when no React wrapper exists
+
+## Property Passing (React 19)
+
+- Pass complex data (objects, arrays, functions) directly as JSX props — React 19 handles property vs attribute detection
+- Do NOT create wrapper components around Modus elements just to pass props
+- Do NOT use `useRef` to manually set properties on Modus elements
+
+## Custom Events
+
+- Handle Modus custom events via standard JSX props (e.g., `onInput`, `onBlur`, `onClick`)
+- For Modus-specific events, use the `on` prefix with the event name

@@ -1,0 +1,46 @@
+---
+description: "Use when creating, modifying, or reviewing any React component, hook, or JSX file. Apply when the user asks to 'build UI', 'add a component', 'create a form', 'update a view', 'refactor a component', or work with React hooks, refs, or rendering logic."
+globs: ["src/**/*.jsx", "src/**/*.tsx"]
+alwaysApply: false
+---
+
+# React 19 Patterns
+
+## Recommended Hooks
+
+- Use `useActionState` for form submissions — it manages pending state, errors, and optimistic updates natively
+- Use `useTransition` for non-urgent state updates and async transitions
+- Use the `use()` API to resolve promises inside components when appropriate
+
+## Existing SEP Patterns (Allowed)
+
+- `useContext()` is allowed and currently used (e.g., `useNotifications` wraps `NotificationContext`)
+- `useState` + `useEffect` for data fetching is allowed when properly implemented with:
+  - Complete dependency arrays
+  - Cleanup functions and abort signal handling for async operations
+  - Loading/error/data state management
+  - Refresh/refetch capabilities
+- Custom data hooks following the above patterns are encouraged
+
+## React 19 Specific Patterns
+
+- Refs are passed as regular props in React 19 — do NOT use `React.forwardRef()`
+- For new data fetching, consider `use()` or route loaders when they provide clearer code
+- For conditional context usage, `use(Context)` can be called conditionally (unlike `useContext`)
+
+## Prohibited Patterns
+
+- NEVER use legacy lifecycle methods or class components
+- NEVER use `React.forwardRef()` — React 19 passes `ref` as a regular prop
+
+## Web Component Interop (React 19 native)
+
+- Pass complex objects, arrays, and callbacks directly as JSX props to Web Components — React 19 auto-detects property vs attribute
+- Listen to custom events emitted by Web Components directly via `onEventName` JSX props
+- Do NOT use `useRef` + `useEffect` to manually attach properties or `addEventListener` to Web Components
+
+## Component Structure
+
+- One component per file, default-exported
+- Co-locate CSS and test files in the same folder
+- Keep components under 200 lines — extract sub-components or hooks when larger

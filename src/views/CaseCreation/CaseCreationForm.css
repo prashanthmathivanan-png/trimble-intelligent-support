@@ -1,0 +1,198 @@
+.case-creation-layout {
+  display: flex;
+  justify-content: center;
+  transition: justify-content 0.3s ease;
+  min-height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.case-creation-layout.split-view {
+  justify-content: flex-start;
+}
+
+.case-creation-container {
+  flex: 0 0 50%;
+  max-width: 50%;
+  padding: 6.5rem 2rem 3.1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  transition:
+    flex 0.3s ease,
+    max-width 0.3s ease,
+    transform 0.3s ease;
+  gap: 1rem;
+}
+
+.case-creation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  animation: fadeInSlide 0.3s ease;
+}
+
+.case-creation-stepper-container {
+  animation: fadeInSlide 0.5s ease;
+}
+
+.case-creation-required-fields-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #6a6e79;
+  margin-bottom: 1.75rem;
+  animation: fadeInSlide 0.5s ease;
+}
+
+.case-creation-required-fields-hint .required-asterisk {
+  color: #da212c;
+}
+
+.case-creation-header-title {
+  font-size: 1.5rem;
+}
+
+.case-creation-status {
+  font-size: 0.875rem;
+  color: #757575;
+  font-weight: 400;
+}
+
+.case-creation-section {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.disabled-section-message {
+  position: absolute;
+  color: #ab1f26;
+  top: 0.5rem;
+  right: 0;
+  z-index: 2;
+  animation: fadeInSlide 0.7s ease;
+}
+
+/* Main content area */
+.case-creation-main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+/* Modal panel - slides in from right, parallel to container */
+.case-creation-modal-panel {
+  flex: 0 0 50%;
+  padding: 6.5rem 1.5rem 1.5rem 0.5rem;
+  max-width: 50%;
+  overflow: hidden;
+  box-sizing: border-box;
+  animation: slideInRight 0.3s ease;
+}
+
+/* Step content wrapper */
+.step-content-wrapper {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-bottom: 1rem;
+}
+
+/* Placeholder for components not yet implemented */
+.placeholder-component {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 3rem;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.placeholder-component h2 {
+  font-size: 1.5rem;
+  color: #252a2e;
+  margin: 0 0 1rem 0;
+}
+
+.placeholder-component p {
+  color: #757575;
+  font-size: 1rem;
+}
+
+/* Animations */
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Step content wrapper */
+.step-content-wrapper {
+  animation: fadeInSlide 0.4s ease-out;
+}
+
+.trouble-submitting-button {
+  position: fixed;
+  bottom: 5rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  background-color: #ffffff;
+  border: 1px solid #8c919b;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  color: #252a2e;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.12s ease;
+  z-index: 10;
+}
+
+.trouble-submitting-button:hover {
+  background-color: #e9ebee;
+  border-color: #6a6e79;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.trouble-submitting-button:active {
+  background-color: #e9ebee;
+  border-color: #6a6e79;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transform: translateY(1px) scale(0.99);
+}
+
+.trouble-submitting-button:focus {
+  outline: none;
+}
+
+.trouble-submitting-button:focus-visible {
+  outline: 2px solid #6a6e79;
+  outline-offset: 2px;
+}

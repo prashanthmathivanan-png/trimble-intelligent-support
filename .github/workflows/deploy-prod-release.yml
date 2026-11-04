@@ -1,0 +1,148 @@
+# Production deployment to AWS S3 + CloudFront — triggered when a GitHub Release is published.
+#
+# GitHub Environment model (two envs — do not put required reviewers on the build env):
+#   `prod`                 → VITE_* and other build-time secrets (job: build)
+#   `prod-deploy-approval` → required reviewers + AWS deploy secrets IAM/S3/CloudFront (job: deploy-prod-approved)
+#
+# Trigger: publishing a Release runs build (from the release tag), then gates the S3/CloudFront deploy
+#          behind required reviewers on `prod-deploy-approval`.
+#
+# Rollback for prod still uses rollback-s3-release.yml (environment: prod-deploy-approval).
+
+name: Deploy to Production (Release)
+
+on:
+  release:
+    types: [published]
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+permissions:
+  id-token: write # Required for OIDC authentication with AWS
+  contents: read # Required for actions/checkout
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # Build-time secrets only: `prod` (not prod-deploy-approval — avoids approval before compile)
+    environment: prod
+    outputs:
+      release_version: ${{ steps.set-version.outputs.release_version }}
+
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20.x"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set release version
+        id: set-version
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          # Sanitize tag for use in an S3 key (keep alnum, dot, underscore, hyphen)
+          SAFE_TAG="$(echo "${TAG}" | tr -c 'A-Za-z0-9._-' '-')"
+          VERSION="prod-${SAFE_TAG}"
+          echo "RELEASE_VERSION=${VERSION}" >> "$GITHUB_ENV"
+          echo "release_version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Release: ${VERSION} (assets under /releases/${VERSION}/)"
+
+      - name: Build application
+        run: npm run build -- --base "/releases/${{ steps.set-version.outputs.release_version }}/"
+        env:
+          VITE_API_ACCOUNT_MANAGEMENT_URL: ${{ secrets.VITE_API_ACCOUNT_MANAGEMENT_URL }}
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+          VITE_APP_BASE: ${{ secrets.VITE_APP_BASE }}
+          VITE_CLIENT_ID: ${{ secrets.VITE_CLIENT_ID }}
+          VITE_TID_URL_BASE: ${{ secrets.VITE_TID_URL_BASE }}
+          VITE_GAINSIGHT_PX_TAG: ${{ secrets.VITE_GAINSIGHT_PX_TAG }}
+
+      - name: Include maintenance page in artifact
+        run: cp maintenance.html dist/maintenance.html
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: dist/
+          if-no-files-found: error
+
+      - name: Build complete — deployment awaits approval
+        run: |
+          echo "## Build finished; S3/CloudFront deployment is gated" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Production**: Approve job **deploy-prod-approved** (environment \`prod-deploy-approval\`) to run the deploy steps." >> "$GITHUB_STEP_SUMMARY"
+
+  # Deploy uses `prod-deploy-approval` (reviewers + AWS); build already used `prod` for VITE_*
+  deploy-prod-approved:
+    name: Approve and deploy to production (S3 + CloudFront)
+    needs: build
+    runs-on: ubuntu-latest
+    environment: prod-deploy-approval
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: dist
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.IAM_ROLE }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-session-name: GitHubActions-${{ github.run_id }}-prod-approved
+
+      - name: Sync versioned release to S3
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.release_version }}
+        run: |
+          BUCKET="${{ secrets.S3_BUCKET_NAME }}"
+          DEST="s3://${BUCKET}/releases/${RELEASE_VERSION}/"
+
+          aws s3 sync ./dist "${DEST}" \
+            --delete \
+            --cache-control "public, max-age=31536000, immutable" \
+            --exclude "index.html" \
+            --exclude "*.html"
+
+          aws s3 sync ./dist "${DEST}" \
+            --cache-control "no-cache, no-store, must-revalidate" \
+            --content-type "text/html" \
+            --exclude "*" \
+            --include "*.html"
+
+          aws s3 cp ./dist/index.html "s3://${BUCKET}/index.html" \
+            --cache-control "no-cache, no-store, must-revalidate" \
+            --content-type "text/html"
+
+          aws s3 cp ./dist/maintenance.html "s3://${BUCKET}/maintenance.html" \
+            --cache-control "no-cache, no-store, must-revalidate" \
+            --content-type "text/html"
+
+      - name: Invalidate CloudFront (root index only)
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/" "/index.html" "/maintenance.html"
+
+      - name: Deployment summary
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.release_version }}
+        run: |
+          echo "✅ Production deployment successful (after approval)"
+          echo "Environment: prod"
+          echo "Release tag: ${{ github.event.release.tag_name }}"
+          echo "Release version: ${RELEASE_VERSION}"
+          echo "S3 path: s3://${{ secrets.S3_BUCKET_NAME }}/releases/${RELEASE_VERSION}/"
+          echo "Deployed at: $(date -u +'%Y-%m-%d %H:%M:%S UTC')"

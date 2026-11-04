@@ -1,0 +1,140 @@
+@import "../FieldMessageStyles/field-message-styles.css";
+
+.form-section-input-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.form-section-input-wrapper modus-wc-text-input {
+  position: relative;
+}
+
+/* Right-side icons (search / loader) need extra input padding */
+.form-section-input-wrapper:has(
+    [slot="custom-icon"]
+      > modus-wc-icon:not(.form-section-input-success-icon):not(.form-section-input-status-icon)
+  )
+  modus-wc-text-input
+  .modus-wc-input
+  input,
+.form-section-input-wrapper:has([slot="custom-icon"] > modus-wc-loader)
+  modus-wc-text-input
+  .modus-wc-input
+  input {
+  padding-right: 1.8rem !important;
+}
+
+/* Search icons are forced to the right (Modus places custom-icon on the left) */
+.form-section-input-wrapper
+  [slot="custom-icon"]
+  > modus-wc-icon:not(.form-section-input-success-icon):not(.form-section-input-status-icon) {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.5rem;
+  top: auto;
+  transform: none;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.form-section-input-wrapper [slot="custom-icon"] > modus-wc-icon.clickable-icon {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.form-section-input-wrapper [slot="custom-icon"] > modus-wc-icon.clickable-icon:hover {
+  opacity: 0.7;
+}
+
+.form-section-input-wrapper [slot="custom-icon"] > modus-wc-loader {
+  position: absolute;
+  right: 1rem;
+  bottom: -0.1rem;
+  top: auto;
+  z-index: 3;
+}
+
+/* Success check stays in Modus left flex slot — tight to the value (Figma) */
+.form-section-input-wrapper [slot="custom-icon"] > .form-section-input-success-icon {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  color: var(--modeColor-status-success-bg, #006638);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.form-section-input-wrapper [slot="custom-icon"] > .form-section-input-success-icon i,
+.form-section-input-wrapper [slot="custom-icon"] > .form-section-input-success-icon svg {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+  line-height: 15px;
+}
+
+/* Error/warning status icon — same left flex slot and sizing as the success
+   tick, colored to match the field's current message type (Figma). */
+.form-section-input-wrapper [slot="custom-icon"] > .form-section-input-status-icon {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  color: var(--current-field-border-color);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.form-section-input-wrapper [slot="custom-icon"] > .form-section-input-status-icon i,
+.form-section-input-wrapper [slot="custom-icon"] > .form-section-input-status-icon svg {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+  line-height: 15px;
+}
+
+.form-section-input-wrapper:has(.form-section-input-success-icon, .form-section-input-status-icon)
+  .modus-wc-text-input.modus-wc-input {
+  gap: 0.375rem;
+  padding-left: 0.5rem;
+  text-align: left;
+}
+
+.form-section-input-wrapper:has(.form-section-input-success-icon, .form-section-input-status-icon)
+  .modus-wc-text-input.modus-wc-input
+  input {
+  text-align: left;
+}
+
+/* Modus Overwrites */
+modus-wc-text-input .modus-wc-input-label {
+  font-size: var(--font-form-labels-size, 14px);
+  font-weight: var(--font-form-labels-weight, 700);
+  line-height: var(--font-form-labels-line-height, 24px);
+  color: #6a6e79;
+}
+
+modus-wc-text-input .modus-wc-input-label.modus-wc-input-label-size-sm {
+  font-size: var(--font-form-labels-size, 14px);
+}
+
+modus-wc-text-input .modus-wc-input input {
+  font-size: 0.8rem;
+  color: #585c65;
+}
+
+.form-section-input-wrapper:not([data-field-message-type])
+  modus-wc-text-input
+  .modus-wc-input:has(> input:not([disabled])) {
+  border-color: #585c65;
+}
+
+.form-section-input-wrapper[data-field-message-type] modus-wc-text-input .modus-wc-input {
+  border-color: var(--current-field-border-color);
+  box-shadow: 0 0 0 1px var(--current-field-border-color) inset;
+}

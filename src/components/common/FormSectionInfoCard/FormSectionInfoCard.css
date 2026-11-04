@@ -1,0 +1,9 @@
+.form-section-info-card {
+  width: 100%;
+}
+
+.form-section-info-card modus-wc-alert {
+  display: block;
+  width: 100%;
+  --alert-border-left-width: 1px;
+}

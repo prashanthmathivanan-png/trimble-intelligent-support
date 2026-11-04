@@ -1,0 +1,82 @@
+/* Fixed navigation at bottom of screen */
+.step-navigation-fixed {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  background: #ffffff;
+  border-top: 1px solid #e0e0e0;
+  z-index: 100;
+}
+
+/* Container with max width and padding */
+.step-navigation-container {
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Left side buttons */
+.step-navigation-section {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.save-draft-button {
+  color: white;
+  background-color: #252a2e;
+  border-color: #252a2e;
+}
+
+.save-draft-button:hover {
+  background-color: #252a2e;
+  border-color: #252a2e;
+}
+/* Responsive Design */
+@media (max-width: 768px) {
+  .step-navigation-container {
+    padding: 1rem;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .step-navigation-left,
+  .step-navigation-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .step-navigation-right {
+    margin-left: 0;
+  }
+
+  /* Stack buttons on mobile */
+  .step-navigation-left modus-wc-button,
+  .step-navigation-right modus-wc-button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .step-navigation-container {
+    padding: 0.75rem;
+  }
+
+  .step-navigation-left,
+  .step-navigation-right {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .step-navigation-left modus-wc-button,
+  .step-navigation-right modus-wc-button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,177 @@
+:root {
+  --hero-border-radius: 1rem;
+  --hero-shadow: 0px 2px 4px -2px rgba(0, 0, 0, 0.1), 0px 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --hero-chip-hover-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.hero-banner {
+  width: 100%;
+  /* height: 318px; */
+  min-height: 238px;
+  height: auto;
+  padding: 1.5rem 2.5rem;
+  border-radius: 16px;
+  gap: 10px;
+  position: sticky;
+  top: -32px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  box-shadow:
+    0px 2px 4px -2px #0000001a,
+    0px 4px 6px -1px #0000001a;
+  transition:
+    opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
+  animation: bannerFadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hero-banner-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background-image:
+    linear-gradient(135deg, rgba(60, 60, 60, 0.45) 0%, rgba(24, 24, 24, 0.32) 100%),
+    url("../../../../assets/hero-banner-homepage-bg.jpg");
+  background-position: right 100% top 73%;
+  background-size: 111%;
+  pointer-events: none;
+}
+
+@keyframes bannerFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-overlay {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+.hero-input-and-chips-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.hero-title {
+  color: #fff;
+}
+
+.hero-title-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.hero-input label {
+  background-color: white;
+  border-radius: var(--hero-border-radius);
+  box-shadow: var(--hero-shadow);
+}
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  max-width: 100%;
+}
+
+.hero-chips > * {
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.hero-chips > *:hover {
+  transform: translateY(-2px);
+}
+
+.hero-chip {
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+.hero-chips > *:hover .hero-chip {
+  border-radius: 50%;
+  box-shadow: var(--hero-chip-hover-shadow);
+}
+
+.hero-chip .modus-wc-chip.modus-wc-btn {
+  background-color: #fbad26;
+  border-color: #fbad26;
+  width: auto;
+  min-width: 156px;
+  max-width: 100%;
+}
+
+.hero-chip .modus-wc-chip.modus-wc-btn:hover {
+  background-color: #fbad26;
+  border-color: #fbad26;
+}
+
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes rotate-gradient {
+  to {
+    --angle: 360deg;
+  }
+}
+
+.gradient-border-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 33.5rem;
+  border-radius: var(--hero-border-radius);
+  padding: 1.8px;
+}
+
+.gradient-border-wrapper {
+  background: conic-gradient(
+    from var(--angle),
+    #ff00d3,
+    #ff2092,
+    #4a00ff,
+    #009afe,
+    #00d7c0,
+    #ff00d3
+  );
+  animation: rotate-gradient 4s linear infinite;
+}
+
+.gradient-border-wrapper .hero-input label {
+  border-radius: calc(var(--hero-border-radius) - 2px);
+}
+
+.trimble-intelligence-input-logo {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}

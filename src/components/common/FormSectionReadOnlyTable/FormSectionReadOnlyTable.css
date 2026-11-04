@@ -1,0 +1,58 @@
+.form-section-readonly-table {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e0e1e9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.form-section-readonly-table modus-wc-table {
+  display: block;
+  width: 100%;
+  border: none;
+  box-shadow: none;
+}
+
+.form-section-readonly-table .modus-wc-overflow-x-auto {
+  border: none;
+  border-radius: 0;
+}
+
+.form-section-readonly-table .modus-wc-table {
+  border: none;
+}
+
+.form-section-readonly-table .modus-wc-table.modus-wc-table-density-compact td,
+.form-section-readonly-table .modus-wc-table.modus-wc-table-density-compact th {
+  border: none;
+  border-right: 1px solid #e0e1e9;
+}
+
+.form-section-readonly-table .modus-wc-table.modus-wc-table-density-compact td:last-child,
+.form-section-readonly-table .modus-wc-table.modus-wc-table-density-compact th:last-child {
+  border-right: none;
+}
+
+/* Header text — Figma: content-low-contrast / font sm bold */
+.form-section-readonly-table .modus-wc-table thead th {
+  border-bottom: 1px solid #e0e1e9 !important;
+  color: var(--modeColor-modeContent-content-low-contrast, #6a6e79);
+  font-family: var(--font-family, "Open Sans", sans-serif);
+  font-weight: 700;
+  font-style: normal;
+  font-size: 0.875rem; /* t-font/size/sm */
+  line-height: 24px;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+/* Row separators (skip last row so it doesn't double the container edge) */
+.form-section-readonly-table .modus-wc-table tbody tr:not(:last-child) td {
+  border-bottom: 1px solid #e0e1e9;
+}
+
+.form-section-readonly-table .modus-wc-table tbody tr:last-child td {
+  border-bottom: none !important;
+}

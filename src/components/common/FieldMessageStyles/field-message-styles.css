@@ -1,0 +1,52 @@
+/**
+ * Shared Field Message Styles
+ * 
+ * This file contains reusable CSS for field message type styling
+ * across all form components. It uses CSS variables for easy maintenance
+ * and consistency.
+ */
+
+:root {
+  --field-message-error-color: #da212c;
+  --field-message-info-color: #0063a3;
+  --field-message-success-color: #1e8a44;
+  --field-message-warning-color: #e49325;
+  --field-message-normal-color: #585c65;
+  --field-message-disabled-color: #f1f1f6;
+}
+
+/* 
+ * Field message type styling
+ * These selectors set the current border color based on the message type
+ * Components use var(--current-field-border-color) to apply the color
+ */
+
+/* Error state */
+[data-field-message-type="error"] {
+  --current-field-border-color: var(--field-message-error-color);
+}
+
+/* Info state */
+[data-field-message-type="info"] {
+  --current-field-border-color: var(--field-message-info-color);
+}
+
+/* Success state */
+[data-field-message-type="success"] {
+  --current-field-border-color: var(--field-message-success-color);
+}
+
+/* Warning state */
+[data-field-message-type="warning"] {
+  --current-field-border-color: var(--field-message-warning-color);
+}
+
+/* Normal state */
+[data-field-message-type="normal"] {
+  --current-field-border-color: var(--field-message-normal-color);
+}
+
+/* Disabled state */
+[data-field-message-type="disabled"] {
+  --current-field-border-color: #f1f1f6;
+}

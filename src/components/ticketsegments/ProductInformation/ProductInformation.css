@@ -1,0 +1,127 @@
+.product-information-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  animation: fadeInSlide 0.7s ease;
+}
+
+.product-information-section-search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.product-information-search-card {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1.2rem 1rem 0.2rem 1rem;
+  border: 1px solid #e0e0e0;
+}
+
+.product-information-combined-card {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1rem;
+  border: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  animation: fadeInSlide 0.7s ease;
+}
+
+.product-information-subsection {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-information-subsection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1rem;
+}
+
+.product-information-subsection-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #252a2e;
+  margin: 0;
+}
+
+.product-information-container.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.product-information-expired-warranty-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  animation: fadeInSlide 0.7s ease;
+}
+
+.product-information-date-received-card {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 0.8rem 1rem 0.2rem 1rem;
+  border: 1px solid #e0e0e0;
+}
+
+.product-information-validation-message {
+  padding: 0 0 0.5rem 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.product-information-validation-message.validation-success {
+  color: #006638;
+}
+
+.product-information-validation-message.validation-error {
+  color: #da212c;
+}
+
+.product-information-expired-alert {
+  border: 1px solid #e53935;
+  border-radius: 0.75rem;
+  background: #fdecec;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.product-information-expired-alert-content {
+  flex: 1;
+}
+
+.product-information-expired-alert-header {
+  display: flex;
+  align-items: center;
+  color: #2f3337;
+}
+
+.product-information-expired-alert-icon {
+  color: #a61b1b;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.product-information-expired-alert-body {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  color: #3f4854;
+}
+
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

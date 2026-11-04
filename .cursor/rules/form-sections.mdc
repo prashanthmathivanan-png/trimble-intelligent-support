@@ -1,0 +1,54 @@
+---
+description: "Use when building, modifying, or reviewing form fields, form layouts, form inputs, or warranty claim sections. Apply when the user mentions 'form field', 'FormSection', 'warranty form', 'add input', 'add field', 'condition matrix', 'grid fields', or 'ticketsegment'."
+globs: [
+  "src/components/common/FormSection*/**/*.jsx",
+  "src/components/common/FormSection*/**/*.css",
+  "src/components/ticketsegments/**/data/*GridFields.jsx",
+  "src/components/ticketsegments/**/conditions/*Conditions.js",
+  "src/components/ticketsegments/**/utils/*Utils.jsx",
+  "src/components/ticketsegments/**/*.jsx"
+]
+alwaysApply: false
+---
+
+# FormSection Component Patterns
+
+## Architecture
+
+FormSection components are the standard abstraction layer between Modus Web Components and form logic. They wrap Modus inputs with consistent validation, labels, and grid layout.
+
+## Available FormSection Components
+
+| Component | Wraps | Purpose |
+|-----------|-------|---------|
+| `FormSectionInput` | `ModusWcTextInput` | Text/number inputs with icon and loading support |
+| `FormSectionSelect` | `ModusWcSelect` | Dropdown selects |
+| `FormSectionAutocomplete` | `ModusWcAutocomplete` | Search-as-you-type fields |
+| `FormSectionTextArea` | `ModusWcTextArea` | Multi-line text |
+| `FormSectionNumberInput` | `ModusWcNumberInput` | Numeric-only inputs |
+| `FormSectionDate` | `ModusWcDatePicker` | Date pickers |
+| `FormSectionRadioGroup` | `ModusWcRadioGroup` | Radio button groups |
+| `FormSectionChipsInput` | `ModusWcChipInput` | Tag/chip inputs |
+| `FormSectionFileUpload` | Custom | File upload with dropzone |
+| `FormSectionDropzone` | Custom | Drag-and-drop file area |
+| `FormSectionCollapse` | Custom | Collapsible section wrapper |
+| `FormSectionSearchTableModal` | `SplitPanelSearchTable` | Modal with searchable table |
+| `FormSectionTableWizard` | Custom | Multi-step table wizard |
+| `FormSectionPolicyBadge` | Custom | Policy status badges |
+| `FormSectionInfoText` | Custom | Read-only info display |
+| `FormSectionInfoCard` | `ModusWcAlert` | In-form status/eligibility alerts |
+
+## Common FormSection Field Props
+
+- `label`
+- `name`
+- `value`
+- `onInput`
+- `onBlur`
+- `disabled`
+- `required`
+- `fieldMessage`
+
+## Condition Matrix Integration
+
+Form fields use condition matrices (`*Conditions.js`) and utility functions from `fieldUtils` / `conditionMatrixUtils` to control visibility and required state. When adding new form fields, check if a condition matrix governs the section.

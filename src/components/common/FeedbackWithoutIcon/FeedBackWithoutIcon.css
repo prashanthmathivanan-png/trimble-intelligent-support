@@ -1,0 +1,18 @@
+/* Modus Overrides */
+modus-wc-input-feedback .modus-wc-input-feedback.modus-wc-input-feedback {
+  background-color: transparent;
+  display: block;
+  padding: 0;
+  margin: 8px 0 0 0;
+  font-weight: normal;
+}
+
+.feedback-without-icon-wrapper[data-field-message-type="normal"]
+  modus-wc-input-feedback
+  .modus-wc-input-feedback.modus-wc-input-feedback {
+  color: #6a6e79;
+}
+
+modus-wc-input-feedback modus-wc-icon {
+  display: none !important;
+}

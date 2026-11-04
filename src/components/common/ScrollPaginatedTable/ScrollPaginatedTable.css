@@ -1,0 +1,213 @@
+/* =============================================
+   ScrollPaginatedTable — reusable split-panel
+   with scroll-based cursor pagination.
+   ============================================= */
+
+/* Panel container */
+.scroll-paginated-table {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background: #ffffff;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0px 6px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* --- Header --- */
+.spt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 1rem 1.5rem 1rem 1rem;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.spt-title {
+  color: #252a2e;
+  font-size: 1.25rem;
+}
+
+.spt-search {
+  margin-left: auto;
+  width: 30%;
+  position: relative;
+}
+
+.spt-search-icon {
+  position: absolute;
+  right: 0.5rem;
+  top: 0.5rem;
+  cursor: pointer;
+}
+
+.spt-search modus-wc-text-input .modus-wc-input input {
+  padding-right: 1.2rem;
+}
+
+.spt-search modus-wc-text-input input {
+  font-weight: normal;
+}
+
+/* --- Scrollable content area --- */
+.spt-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-y: auto;
+  padding: 0 1rem;
+  min-height: 0;
+}
+
+.spt-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* --- Table wrapper --- */
+.spt-table-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.spt-table-wrapper modus-wc-table {
+  width: 100%;
+}
+
+/* Table styling overrides */
+.spt-table-wrapper .modus-wc-table {
+  border: 0;
+}
+
+.spt-table-wrapper .modus-wc-table.modus-wc-table-density-compact td,
+.spt-table-wrapper .modus-wc-table.modus-wc-table-density-compact th {
+  border: none;
+  border-right: 1px solid #e0e0e0;
+}
+
+.spt-table-wrapper .modus-wc-table.modus-wc-table-density-compact td:last-child,
+.spt-table-wrapper .modus-wc-table.modus-wc-table-density-compact th:last-child {
+  border-right: none;
+}
+
+.spt-table-wrapper .modus-wc-overflow-x-auto {
+  border-radius: 0.5rem;
+  overflow: auto;
+}
+
+/* --- State containers: loading, error, empty --- */
+.spt-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 2rem;
+  text-align: center;
+}
+
+/* --- Edge hints --- */
+.spt-edge-hint {
+  text-align: center;
+  padding: 0.5rem 0;
+  user-select: none;
+  pointer-events: none;
+  color: #6a6e79;
+}
+
+.spt-edge-hint-top {
+  padding-top: 0.25rem;
+  border-bottom: 1px solid #e0e0e0;
+  margin-bottom: 0.25rem;
+}
+
+.spt-edge-hint-bottom {
+  padding-bottom: 0.25rem;
+  border-top: 1px solid #e0e0e0;
+  margin-top: 0.25rem;
+}
+
+/* --- Loading overlay --- */
+.spt-loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.7);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.spt-loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: #ffffff;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* --- Footer --- */
+.spt-footer {
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  flex-shrink: 0;
+}
+
+.spt-footer-info {
+  flex: 1;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.spt-footer-info span {
+  font-size: 0.875rem;
+  color: #585c65;
+}
+
+.spt-footer-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+/* --- Typography override --- */
+.scroll-paginated-table modus-wc-typography p {
+  margin: 0;
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+  .spt-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .spt-search {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .spt-footer {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}

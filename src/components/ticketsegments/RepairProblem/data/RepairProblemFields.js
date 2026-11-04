@@ -1,0 +1,55 @@
+import { attachmentFieldConfig } from "../../shared/attachments/attachmentFieldConfig";
+
+export const repairProblemGridFields = [
+  {
+    id: "atlasCase",
+    label: "Atlas Case #",
+    type: "autocomplete",
+    section: "atlas",
+    fullWidth: true,
+    iconForSearch: true,
+    items: [],
+  },
+  {
+    id: "subject",
+    label: "Subject",
+    type: "textarea",
+    section: "problem",
+    fullWidth: true,
+    maxLength: 255,
+    rows: 3,
+  },
+  {
+    id: "description",
+    label: "Description",
+    type: "textarea",
+    section: "problem",
+    fullWidth: true,
+    maxLength: 32000,
+    rows: 3,
+  },
+  {
+    id: "symptom",
+    label: "Symptom",
+    type: "select",
+    section: "problem",
+    items: [],
+  },
+  {
+    id: "failure",
+    label: "Failure",
+    type: "select",
+    section: "problem",
+    items: [],
+  },
+  {
+    id: "stepsToVerify",
+    label: "Steps taken to verify the failure",
+    type: "textarea",
+    section: "problem",
+    fullWidth: true,
+    maxLength: 255,
+    rows: 3,
+  },
+  attachmentFieldConfig({ section: "attachments" }),
+];

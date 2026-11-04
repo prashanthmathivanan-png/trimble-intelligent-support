@@ -1,0 +1,127 @@
+.rma-product-information-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  animation: rmaProductInfoFadeInSlide 0.7s ease;
+}
+
+.rma-product-information-section-search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.rma-product-information-search-card {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1.2rem 1rem 0.2rem 1rem;
+  border: 1px solid #e0e0e0;
+}
+
+.rma-product-information-combined-card {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1rem;
+  border: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  animation: rmaProductInfoFadeInSlide 0.7s ease;
+}
+
+.rma-product-information-subsection {
+  display: flex;
+  flex-direction: column;
+}
+
+.rma-product-information-subsection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1rem;
+}
+
+.rma-product-information-subsection-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #252a2e;
+  margin: 0;
+}
+
+.rma-product-information-container.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.rma-product-information-expired-warranty-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  animation: rmaProductInfoFadeInSlide 0.7s ease;
+}
+
+.rma-product-information-date-received-card {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 0.8rem 1rem 0.2rem 1rem;
+  border: 1px solid #e0e0e0;
+}
+
+.rma-product-information-validation-message {
+  padding: 0 0 0.5rem 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.rma-product-information-validation-message.validation-success {
+  color: #006638;
+}
+
+.rma-product-information-validation-message.validation-error {
+  color: #da212c;
+}
+
+.rma-product-information-expired-alert {
+  border: 1px solid #e53935;
+  border-radius: 0.75rem;
+  background: #fdecec;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rma-product-information-expired-alert-content {
+  flex: 1;
+}
+
+.rma-product-information-expired-alert-header {
+  display: flex;
+  align-items: center;
+  color: #2f3337;
+}
+
+.rma-product-information-expired-alert-icon {
+  color: #a61b1b;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.rma-product-information-expired-alert-body {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  color: #3f4854;
+}
+
+@keyframes rmaProductInfoFadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

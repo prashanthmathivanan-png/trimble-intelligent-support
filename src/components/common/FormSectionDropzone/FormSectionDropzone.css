@@ -1,0 +1,244 @@
+@import "../FieldMessageStyles/field-message-styles.css";
+
+.form-section-dropzone-wrapper {
+  position: relative;
+}
+
+/* Horizontal File Chips Container - Overlay on Dropzone */
+.uploaded-files-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding-top: 1rem;
+}
+
+/* Individual File Chip */
+.file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background-color: #f1f1f6;
+  border-radius: 0.6rem;
+  max-width: 8.89rem;
+  transition: all 0.2s ease;
+  cursor: default;
+}
+
+.file-chip:hover {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.file-chip-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #252a2e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Delete Button in Chip */
+.file-chip-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.file-chip-delete:hover:not(:disabled) {
+  background-color: #fee9e7;
+}
+
+.file-chip-delete:hover:not(:disabled) modus-wc-icon {
+  color: #da212c;
+}
+
+.file-chip-delete:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.file-chip-delete modus-wc-icon {
+  color: #6a6e79;
+  transition: color 0.2s ease;
+}
+
+.dropzone-upload-instructions-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem;
+  min-height: 100%;
+}
+
+.dropzone-upload-instructions-icon {
+  padding-bottom: 1rem;
+}
+
+.dropzone-upload-instructions-text-container {
+  display: flex;
+  flex-direction: inline;
+  gap: 0.3rem;
+}
+
+.dropzone-upload-instructions {
+  color: #0063a3;
+}
+
+.dropzone-subtext-container {
+  width: 100%;
+  text-align: center;
+}
+
+.dropzone-subtext-container modus-wc-typography p {
+  margin-bottom: 0;
+  font-weight: 300;
+}
+
+.dropzone-max-files-reached-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--modus-wc-base-content);
+}
+
+.dropzone-invalid-file-error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 0.5rem;
+}
+
+.dropzone-file-upload-required {
+  color: #da212c;
+  margin-left: 0.25rem;
+}
+
+.modus-wc-file-dropzone:has(.dropzone-invalid-file-error-container) .dropzone-content {
+  background-color: color-mix(in sRGB, var(--modus-wc-color-red-pale) 80%, transparent) !important;
+  border-color: var(--modus-wc-color-red-dark) !important;
+  color: var(--modus-wc-color-gray-10) !important;
+}
+
+/* Modus Overwrites */
+modus-wc-file-dropzone {
+  display: flex;
+  width: 100%;
+}
+
+modus-wc-file-dropzone .modus-wc-file-dropzone {
+  margin-top: 0.6rem;
+  width: 100%;
+}
+
+modus-wc-file-dropzone .modus-wc-file-dropzone .dropzone-content {
+  width: 100%;
+  background-color: transparent;
+  height: 100%;
+  min-height: 8rem;
+  border-radius: 0.7rem;
+  border-color: #252a2e;
+}
+
+modus-wc-file-dropzone .modus-wc-file-dropzone:has(input:disabled) .dropzone-content {
+  border-color: #f1f1f6;
+  background-color: #f1f1f6;
+  color: #6a6e79;
+}
+
+.dropzone-label {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.dropzone-label modus-wc-typography p {
+  margin-bottom: 0;
+  font-size: var(--font-form-labels-size, 14px);
+  font-weight: var(--font-form-labels-weight, 700);
+  line-height: var(--font-form-labels-line-height, 24px);
+  color: #6a6e79;
+}
+
+.dropzone-upload-instructions-text-container modus-wc-typography p {
+  margin-bottom: 0;
+}
+
+.dropzone-max-files-reached-container modus-wc-typography p {
+  margin-bottom: 0;
+}
+
+modus-wc-file-dropzone .modus-wc-file-dropzone .dropzone-content.upload-success {
+  background-color: transparent;
+  border-color: #6a6e79;
+  color: var(--modus-wc-base-content, #252a2e);
+}
+
+modus-wc-file-dropzone
+  .modus-wc-file-dropzone
+  .dropzone-content.upload-success
+  .default-content
+  > span {
+  display: none !important;
+}
+
+modus-wc-file-dropzone
+  .modus-wc-file-dropzone
+  .dropzone-content.upload-success
+  .default-content
+  > div {
+  display: block !important;
+}
+
+modus-wc-file-dropzone
+  .modus-wc-file-dropzone
+  .dropzone-content.invalid-file-type
+  .default-content
+  > span::before {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24'%3E%3Cpath d='M22.87 19.04 13.72 3c-.76-1.33-2.68-1.33-3.44 0L1.13 19.04C.38 20.36 1.33 22 2.85 22h18.3c1.52 0 2.47-1.64 1.72-2.96m-11.92-9.9c0-.63.45-1.15 1.06-1.15s1.06.51 1.06 1.15c0 .04-.01.12-.01.14l-.39 5.04c-.04.44-.3.7-.66.7s-.62-.26-.66-.7l-.4-5.04zm1.06 9.89c-.67 0-1.21-.54-1.21-1.21s.54-1.19 1.21-1.19 1.21.54 1.21 1.19-.54 1.21-1.21 1.21'/%3E%3C/svg%3E");
+  display: block;
+  text-align: center;
+  margin-right: 0.5rem;
+}
+
+.form-section-dropzone-wrapper[data-field-message-type]
+  modus-wc-file-dropzone
+  .modus-wc-file-dropzone
+  .dropzone-content {
+  border-color: var(--current-field-border-color);
+  box-shadow: 0 0 0 1px var(--current-field-border-color) inset;
+}
+
+.form-section-dropzone-wrapper
+  modus-wc-file-dropzone
+  .modus-wc-file-dropzone
+  .dropzone-content.invalid-file-type {
+  color: black;
+}
+
+.dropzone-footer-text-container {
+  padding-top: 0.875rem;
+}
+
+.dropzone-footer-text-container modus-wc-typography p {
+  margin-bottom: 0;
+}
+
+.dropzone-footer-text {
+  color: #6a6e79;
+  font-weight: 300;
+}

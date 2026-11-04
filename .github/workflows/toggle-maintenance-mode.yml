@@ -1,0 +1,107 @@
+# Toggle the Smart Entry Portal maintenance page on or off via CloudFront KeyValueStore.
+# When enabled, visitors see maintenance.html instead of the normal app.
+#
+# Target is a workflow_dispatch input (dev | stg | prod). KVS_NAME is derived from that
+# input: GS_SEP_MaintenanceKVS_<environment>.
+#
+# GitHub Environment (AWS OIDC secrets + reviewers), same gates as rollback-s3-release.yml:
+#   dev  → `dev`
+#   stg  → `stg-deploy-approval`
+#   prod → `prod-deploy-approval`
+
+name: Toggle maintenance mode
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment (stg and prod require approval on the matching deploy gate)"
+        required: true
+        type: choice
+        options:
+          - dev
+          - stg
+          - prod
+      enabled:
+        description: "Turn maintenance mode on or off"
+        required: true
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+concurrency:
+  group: maintenance-mode-${{ github.event.inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  toggle-maintenance:
+    name: Maintenance mode = ${{ github.event.inputs.enabled }} (${{ github.event.inputs.environment }})
+    runs-on: ubuntu-latest
+    environment: ${{ (github.event.inputs.environment == 'dev' && 'dev') || (github.event.inputs.environment == 'stg' && 'stg-deploy-approval') || (github.event.inputs.environment == 'prod' && 'prod-deploy-approval') }}
+
+    env:
+      KVS_NAME: GS_SEP_MaintenanceKVS_${{ github.event.inputs.environment }}
+      MAINTENANCE_KEY: maintenance_mode
+      MAINTENANCE_VALUE: ${{ github.event.inputs.enabled }}
+      TARGET_ENV: ${{ github.event.inputs.environment }}
+
+    steps:
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.IAM_ROLE }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-session-name: GitHubActions-maintenance-${{ github.event.inputs.environment }}-${{ github.run_id }}
+
+      - name: Update maintenance flag in KeyValueStore
+        run: |
+          set -euo pipefail
+
+          KVS_ARN=$(aws cloudfront list-key-value-stores \
+            --query "KeyValueStoreList.Items[?Name=='${KVS_NAME}'].ARN | [0]" \
+            --output text)
+
+          if [ -z "$KVS_ARN" ] || [ "$KVS_ARN" = "None" ]; then
+            echo "::error::KeyValueStore not found: ${KVS_NAME}"
+            echo "Apply maintenance infra in DevOps (maintenance_mode_infra_enabled=true) for ${TARGET_ENV} first."
+            exit 1
+          fi
+
+          ETAG=$(aws cloudfront-keyvaluestore describe-key-value-store \
+            --kvs-arn "$KVS_ARN" \
+            --query "ETag" \
+            --output text)
+
+          aws cloudfront-keyvaluestore put-key \
+            --kvs-arn "$KVS_ARN" \
+            --key "$MAINTENANCE_KEY" \
+            --value "$MAINTENANCE_VALUE" \
+            --if-match "$ETAG"
+
+          echo "Maintenance mode set to: ${MAINTENANCE_VALUE}"
+          echo "Effect propagates at CloudFront edge within seconds."
+
+      - name: Invalidate CloudFront
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/" "/index.html" "/maintenance.html"
+
+      - name: Summary
+        run: |
+          {
+            echo "## Maintenance mode (${{ env.TARGET_ENV }})"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| **Environment** | \`${{ env.TARGET_ENV }}\` |"
+            echo "| **Value** | \`${{ env.MAINTENANCE_VALUE }}\` |"
+            echo "| **KVS** | \`${{ env.KVS_NAME }}\` |"
+            echo "| **Key** | \`${{ env.MAINTENANCE_KEY }}\` |"
+            echo "| **Triggered by** | @${{ github.actor }} |"
+          } >> "$GITHUB_STEP_SUMMARY"

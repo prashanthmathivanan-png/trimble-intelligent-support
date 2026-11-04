@@ -1,0 +1,16 @@
+.error-boundary-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100vw;
+  text-align: center;
+  gap: 1rem;
+}
+
+.error-boundary-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}

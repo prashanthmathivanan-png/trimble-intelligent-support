@@ -1,0 +1,42 @@
+@import "../FieldMessageStyles/field-message-styles.css";
+
+.form-section-number-input {
+  display: contents;
+}
+
+.form-section-number-input modus-wc-number-input .modus-wc-input-label {
+  font-size: var(--font-form-labels-size, 14px);
+  font-weight: var(--font-form-labels-weight, 700);
+  line-height: var(--font-form-labels-line-height, 24px);
+  color: #6a6e79;
+}
+
+.form-section-number-input[data-hide-spinners]
+  modus-wc-number-input
+  input[type="number"]::-webkit-inner-spin-button,
+.form-section-number-input[data-hide-spinners]
+  modus-wc-number-input
+  input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.form-section-number-input[data-hide-spinners] modus-wc-number-input input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.form-section-number-input[data-hide-spinners] modus-wc-number-input {
+  font-size: 0.8rem;
+  border: 1px solid #252a2e;
+  border-radius: 9px;
+}
+
+.form-section-number-input .modus-wc-input-bordered {
+  border: 1px solid #6a6e79 !important;
+}
+
+.form-section-number-input[data-field-message-type] modus-wc-number-input .modus-wc-input-bordered {
+  border-color: var(--current-field-border-color) !important;
+  box-shadow: 0 0 0 1px var(--current-field-border-color) inset;
+}

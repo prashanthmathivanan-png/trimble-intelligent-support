@@ -1,0 +1,68 @@
+@import "../FieldMessageStyles/field-message-styles.css";
+
+.form-section-date-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+/* Modus Overwrites */
+modus-wc-date modus-wc-input-label .modus-wc-input-label.modus-wc-input-label-size-sm {
+  font-size: var(--font-form-labels-size, 14px);
+  font-weight: var(--font-form-labels-weight, 700);
+  line-height: var(--font-form-labels-line-height, 24px);
+  border-radius: 0.25rem;
+  padding-bottom: 8px;
+  color: #6a6e79;
+}
+
+modus-wc-date .modus-wc-date-input {
+  font-size: 0.8rem;
+  color: #585c65;
+  border-color: #585c65;
+}
+
+.form-section-date-wrapper[data-field-message-type] modus-wc-date .modus-wc-date-input {
+  border-color: var(--current-field-border-color);
+  box-shadow: 0 0 0 1px var(--current-field-border-color) inset;
+}
+
+modus-wc-date .date-input-container .calendar-icon-button {
+  right: 0.8rem;
+}
+
+modus-wc-date .date-input-container .calendar-icon-button modus-wc-icon i {
+  font-size: 1rem;
+}
+
+.form-section-date-wrapper .modus-wc-input-disabled,
+.modus-wc-input:disabled,
+.modus-wc-input:has(> input[disabled]),
+.modus-wc-input[disabled] {
+  background-color: #f1f1f6;
+  border-color: #f1f1f6;
+  opacity: 1;
+}
+
+.form-section-date-status-icon {
+  position: absolute;
+  left: 0.8rem;
+  top: var(--form-section-date-status-icon-top, 3rem);
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.form-section-date-wrapper-with-status-icon modus-wc-date .modus-wc-date-input {
+  padding-left: 2.2rem;
+}
+
+.form-section-date-status-icon-success {
+  color: var(--field-message-success-color);
+}
+
+.form-section-date-status-icon-error {
+  color: var(--field-message-error-color);
+}

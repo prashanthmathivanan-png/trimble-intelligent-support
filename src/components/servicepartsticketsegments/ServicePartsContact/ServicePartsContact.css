@@ -1,0 +1,57 @@
+.service-parts-contact-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.service-parts-contact-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  opacity: 1;
+  animation: servicePartsContactFadeIn 0.7s ease backwards;
+}
+
+.service-parts-contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  border-radius: 1rem;
+  padding: 1.2rem 1rem 0.2rem 1rem;
+  border: 1px solid #e0e0e0;
+}
+
+.service-parts-contact-fields {
+  width: 100%;
+}
+
+.service-parts-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  width: 100%;
+}
+
+.service-parts-contact-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+@keyframes servicePartsContactFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .service-parts-contact-grid {
+    grid-template-columns: 1fr;
+  }
+}

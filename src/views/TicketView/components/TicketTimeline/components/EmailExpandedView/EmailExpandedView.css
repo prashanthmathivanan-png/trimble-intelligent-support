@@ -1,0 +1,54 @@
+.email-expanded {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  animation: scaleInContent 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.email-expanded-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.email-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.email-close-icon {
+  font-size: 1rem;
+  color: #171c1e;
+}
+
+.email-expanded-loading,
+.email-expanded-error {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 5.5rem;
+}
+
+.email-expanded-error {
+  color: #da212c;
+}
+
+.email-expanded-load-more-replies {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem;
+  margin-top: 1rem;
+}
+
+@keyframes scaleInContent {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

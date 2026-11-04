@@ -1,0 +1,31 @@
+.confirmation-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.confirmation-modal-close-button {
+  border: none;
+  background: transparent;
+  color: #252a2e;
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0;
+}
+
+.confirmation-modal-close-button:focus-visible {
+  outline: 2px solid #217cbb;
+  outline-offset: 2px;
+}
+
+.confirmation-modal-footer {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.confirmation-modal-description {
+  white-space: pre-line;
+}

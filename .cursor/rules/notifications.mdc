@@ -1,0 +1,21 @@
+---
+description: "Use when working with notifications, toasts, alerts, polling, or the notification provider. Apply when the user mentions 'toast', 'notification', 'alert', 'polling', 'notify user', or 'useNotifications'."
+globs: ["src/providers/**/*.js", "src/providers/**/*.jsx"]
+alwaysApply: false
+---
+
+# Notification System
+
+## Coding Patterns
+
+- Consume notification state/actions through `useNotifications()`
+- Keep polling logic centralized in `NotificationProvider`; components should only trigger hook actions
+- Keep toast rendering and notification state transitions inside provider-level logic
+- Mock `useNotifications()` in tests for components that depend on notification state
+
+## Rules
+
+- Do NOT create a second notification system — use the existing `useNotifications()` hook
+- Do NOT poll from individual components — all polling is centralized in `NotificationProvider`
+- When testing components that use `useNotifications()`, mock the provider or the hook
+- `initialize(userId)` must be called once after auth succeeds (handled by `AuthGuard`)

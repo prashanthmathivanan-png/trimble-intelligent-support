@@ -1,0 +1,329 @@
+# GitHub Actions workflow for deploying React app to AWS S3 + CloudFront (dev + staging)
+#
+# Production deploys live in deploy-prod-release.yml (triggered by publishing a GitHub Release).
+#
+# GitHub Environment model (two envs per tier — do not put required reviewers on build envs):
+#   Staging:  `stg`                 → VITE_* and other build-time secrets (job: build)
+#             `stg-deploy-approval` → required reviewers + AWS deploy secrets IAM/S3/CloudFront (job: deploy-stg-approved)
+#   Dev:      `dev` only — build and S3/CloudFront in one path (no second env)
+#
+# Triggers: push develop → dev | push release/** → stg build then gate
+#           workflow_dispatch → dev | stg (stg: build first, then approve deploy job)
+#
+# On push to release/**: older release/* branches are quarantined (moved to quarantine/release/...)
+# so only the currently pushed release branch stays active.
+#
+# Deploy target (dev | stg) is derived in four places that MUST stay in sync — GitHub does not allow
+# workflow-level concurrency or jobs.build.environment to read steps.meta.outputs from the build job:
+#   - concurrency.group and cancel-in-progress (below)
+#   - jobs.build.environment
+#   - meta step: DEPLOY_ENV=... and deploy_env job output (used by deploy-direct and release_version)
+# Downstream jobs may use needs.build.outputs.deploy_env; avoid editing only one of the expressions above.
+#
+# Staging deploy gate (deploy-stg-approved `if`) must stay in sync with NEED_STG in the meta step.
+# Do not publish that flag as a true/false job output. The runner compares each job output with
+# SecretMasker.MaskSecrets and drops it ("Skip output since it may contain secret") when any
+# environment secret equals true or false. An empty output skips deploy-stg-approved.
+
+name: Deploy to AWS S3 CloudFront
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment (stg deploy only after approval on the matching gate)"
+        required: true
+        type: choice
+        options:
+          - dev
+          - stg
+  push:
+    branches:
+      - develop
+      - "release/**"
+
+concurrency:
+  group: deploy-${{ github.event.inputs.environment || (startsWith(github.ref, 'refs/heads/release/') && 'stg' || 'dev') }}
+  cancel-in-progress: ${{ (github.event.inputs.environment || (startsWith(github.ref, 'refs/heads/release/') && 'stg' || 'dev')) == 'stg' }}
+
+permissions:
+  id-token: write # Required for OIDC authentication with AWS
+  contents: read # Required for actions/checkout
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # For release/** pushes, quarantine older release/* branches and keep only
+  # the currently pushed release branch active.
+  # ---------------------------------------------------------------------------
+  rotate-release-branches:
+    name: Rotate release branches
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Quarantine older release branches
+        run: |
+          set -euo pipefail
+
+          CURRENT_RELEASE_BRANCH="${{ github.ref_name }}"
+          echo "Current release branch: ${CURRENT_RELEASE_BRANCH}"
+
+          git fetch --prune origin "+refs/heads/*:refs/remotes/origin/*"
+
+          mapfile -t RELEASE_BRANCHES < <(git for-each-ref --format='%(refname:short)' refs/remotes/origin/release/* | sed 's#^origin/##' | sort -u)
+
+          if [ "${#RELEASE_BRANCHES[@]}" -eq 0 ]; then
+            echo "No release branches found on origin."
+            exit 0
+          fi
+
+          for BRANCH in "${RELEASE_BRANCHES[@]}"; do
+            if [ "${BRANCH}" = "${CURRENT_RELEASE_BRANCH}" ]; then
+              echo "Keeping active release branch: ${BRANCH}"
+              continue
+            fi
+
+            TARGET_BRANCH="quarantine/${BRANCH}"
+            if git ls-remote --exit-code --heads origin "${TARGET_BRANCH}" > /dev/null 2>&1; then
+              TARGET_BRANCH="${TARGET_BRANCH}-$(date +%Y%m%d%H%M%S)"
+            fi
+
+            echo "Quarantining ${BRANCH} -> ${TARGET_BRANCH}"
+            git push origin "refs/remotes/origin/${BRANCH}:refs/heads/${TARGET_BRANCH}"
+            git push origin --delete "${BRANCH}"
+          done
+
+  build:
+    runs-on: ubuntu-latest
+    needs: rotate-release-branches
+    if: ${{ always() && (needs.rotate-release-branches.result == 'success' || needs.rotate-release-branches.result == 'skipped') }}
+    # Build-time secrets only: `stg` (not stg-deploy-approval — avoids approval before compile)
+    environment: ${{ github.event.inputs.environment || (startsWith(github.ref, 'refs/heads/release/') && 'stg' || 'dev') }}
+    outputs:
+      release_version: ${{ steps.set-version.outputs.release_version }}
+      deploy_env: ${{ steps.meta.outputs.deploy_env }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Stale-run guard (release/**)
+        if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/') }}
+        run: |
+          echo "Checking if this is still the latest commit on ${GITHUB_REF_NAME}..."
+          git fetch origin "${GITHUB_REF_NAME}"
+          LATEST_SHA="$(git rev-parse "origin/${GITHUB_REF_NAME}")"
+          if [ "${GITHUB_SHA}" != "${LATEST_SHA}" ]; then
+            echo "::warning::Stale run detected for ${GITHUB_REF_NAME}; stopping."
+            exit 1
+          fi
+          echo "✓ Confirmed: This is the latest commit on ${GITHUB_REF_NAME}"
+
+      - name: Workflow metadata and approval flags
+        id: meta
+        run: |
+          DEPLOY_ENV="${{ github.event.inputs.environment || (startsWith(github.ref, 'refs/heads/release/') && 'stg' || 'dev') }}"
+          echo "deploy_env=${DEPLOY_ENV}" >> "$GITHUB_OUTPUT"
+          # Step output only (same job). Keep this in sync with deploy-stg-approved `if`.
+          # Do not map it to a job output — true/false is dropped when it matches a secret.
+          NEED_STG="false"
+          # Staging: S3/CloudFront only after stg-deploy-approval (push release/** or manual stg)
+          if [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.ref }}" == refs/heads/release/* ]]; then
+            NEED_STG="true"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.environment }}" = "stg" ]; then
+            NEED_STG="true"
+          fi
+          echo "stg_approval_required=${NEED_STG}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20.x"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set release version
+        id: set-version
+        run: |
+          DEPLOY_ENV="${{ steps.meta.outputs.deploy_env }}"
+          SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+          VERSION="${DEPLOY_ENV}-${SHORT_SHA}"
+          echo "DEPLOY_ENV=${DEPLOY_ENV}" >> "$GITHUB_ENV"
+          echo "RELEASE_VERSION=${VERSION}" >> "$GITHUB_ENV"
+          echo "release_version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Release: ${VERSION} (assets under /releases/${VERSION}/)"
+
+      - name: Build application
+        run: npm run build -- --base "/releases/${{ steps.set-version.outputs.release_version }}/"
+        env:
+          VITE_API_ACCOUNT_MANAGEMENT_URL: ${{ secrets.VITE_API_ACCOUNT_MANAGEMENT_URL }}
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+          VITE_APP_BASE: ${{ secrets.VITE_APP_BASE }}
+          VITE_CLIENT_ID: ${{ secrets.VITE_CLIENT_ID }}
+          VITE_TID_URL_BASE: ${{ secrets.VITE_TID_URL_BASE }}
+          VITE_GAINSIGHT_PX_TAG: ${{ secrets.VITE_GAINSIGHT_PX_TAG }}
+
+      - name: Include maintenance page in artifact
+        run: cp maintenance.html dist/maintenance.html
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: dist/
+          if-no-files-found: error
+
+      - name: Build complete — deployment awaits approval
+        if: ${{ steps.meta.outputs.stg_approval_required == 'true' }}
+        run: |
+          echo "## Build finished; S3/CloudFront deployment is gated" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Staging**: Approve job **deploy-stg-approved** (environment \`stg-deploy-approval\`) to run the deploy steps." >> "$GITHUB_STEP_SUMMARY"
+
+  # Dev (develop push or workflow_dispatch) — deploy immediately after build (no deploy-*-approval gate)
+  # Explicit allowlist: only dev may auto-deploy. If approval flags were wrong, do not fall through to ungated stg.
+  # always() required when rotate-release-branches is skipped (develop / workflow_dispatch dev).
+  deploy-direct:
+    name: Deploy to ${{ needs.build.outputs.deploy_env }} (S3 + CloudFront)
+    needs: build
+    if: ${{ always() && needs.build.result == 'success' && needs.build.outputs.deploy_env == 'dev' }}
+    runs-on: ubuntu-latest
+    environment: ${{ needs.build.outputs.deploy_env }}
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: dist
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.IAM_ROLE }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-session-name: GitHubActions-${{ github.run_id }}-direct
+
+      - name: Sync versioned release to S3
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.release_version }}
+        run: |
+          BUCKET="${{ secrets.S3_BUCKET_NAME }}"
+          DEST="s3://${BUCKET}/releases/${RELEASE_VERSION}/"
+
+          aws s3 sync ./dist "${DEST}" \
+            --delete \
+            --cache-control "public, max-age=31536000, immutable" \
+            --exclude "index.html" \
+            --exclude "*.html"
+
+          aws s3 sync ./dist "${DEST}" \
+            --cache-control "no-cache, no-store, must-revalidate" \
+            --content-type "text/html" \
+            --exclude "*" \
+            --include "*.html"
+
+          aws s3 cp ./dist/index.html "s3://${BUCKET}/index.html" \
+            --cache-control "no-cache, no-store, must-revalidate" \
+            --content-type "text/html"
+
+          aws s3 cp ./dist/maintenance.html "s3://${BUCKET}/maintenance.html" \
+            --cache-control "no-cache, no-store, must-revalidate" \
+            --content-type "text/html"
+
+      - name: Invalidate CloudFront (root index only)
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/" "/index.html" "/maintenance.html"
+
+      - name: Deployment summary
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.release_version }}
+          DEPLOY_ENV: ${{ needs.build.outputs.deploy_env }}
+        run: |
+          echo "✅ Deployment successful!"
+          echo "Trigger: ${{ github.event_name }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Environment: ${DEPLOY_ENV}"
+          echo "Release version: ${RELEASE_VERSION}"
+          echo "S3 path: s3://${{ secrets.S3_BUCKET_NAME }}/releases/${RELEASE_VERSION}/"
+          echo "Deployed at: $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+
+  # Deploy uses `stg-deploy-approval` (reviewers + AWS); build already used `stg` for VITE_*
+  # Gate matches NEED_STG in the meta step. Event context, not a true/false job output.
+  # always() required when rotate-release-branches is skipped (workflow_dispatch stg).
+  # Without it, GitHub's implicit success() is false and this job never starts.
+  deploy-stg-approved:
+    name: Approve and deploy to staging (S3 + CloudFront)
+    needs: build
+    if: ${{ always() && needs.build.result == 'success' && ((github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')) || (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'stg')) }}
+    runs-on: ubuntu-latest
+    environment: stg-deploy-approval
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: dist
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.IAM_ROLE }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-session-name: GitHubActions-${{ github.run_id }}-stg-approved
+
+      - name: Sync versioned release to S3
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.release_version }}
+        run: |
+          BUCKET="${{ secrets.S3_BUCKET_NAME }}"
+          DEST="s3://${BUCKET}/releases/${RELEASE_VERSION}/"
+
+          aws s3 sync ./dist "${DEST}" \
+            --delete \
+            --cache-control "public, max-age=31536000, immutable" \
+            --exclude "index.html" \
+            --exclude "*.html"
+
+          aws s3 sync ./dist "${DEST}" \
+            --cache-control "no-cache, no-store, must-revalidate" \
+            --content-type "text/html" \
+            --exclude "*" \
+            --include "*.html"
+
+          aws s3 cp ./dist/index.html "s3://${BUCKET}/index.html" \
+            --cache-control "no-cache, no-store, must-revalidate" \
+            --content-type "text/html"
+
+          aws s3 cp ./dist/maintenance.html "s3://${BUCKET}/maintenance.html" \
+            --cache-control "no-cache, no-store, must-revalidate" \
+            --content-type "text/html"
+
+      - name: Invalidate CloudFront (root index only)
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/" "/index.html" "/maintenance.html"
+
+      - name: Deployment summary
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.release_version }}
+        run: |
+          echo "✅ Staging deployment successful (after approval)"
+          echo "Environment: stg"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Release version: ${RELEASE_VERSION}"
+          echo "S3 path: s3://${{ secrets.S3_BUCKET_NAME }}/releases/${RELEASE_VERSION}/"
+          echo "Deployed at: $(date -u +'%Y-%m-%d %H:%M:%S UTC')"

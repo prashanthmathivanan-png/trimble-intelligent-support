@@ -1,0 +1,54 @@
+---
+description: "Use when the user asks to commit code, generate a commit message, prepare changes for version control, or create a git commit"
+globs: []
+alwaysApply: false
+---
+
+# Commit Message Conventions
+
+## Format
+
+```
+<type>(<scope>): <subject>
+
+<body>
+```
+
+## Types
+
+- `feat` — new feature or capability
+- `fix` — bug fix
+- `refactor` — code restructuring without behavior change
+- `chore` — build, deps, config, tooling changes
+- `test` — adding or updating tests
+- `docs` — documentation changes
+- `style` — formatting, whitespace (no logic change)
+- `perf` — performance improvement
+
+## Scope (optional)
+
+Use the domain area: `auth`, `warranty`, `ticket`, `services`, `components`, `routing`, `notifications`, `config`
+
+## Rules
+
+- Subject line in **imperative mood**: "add feature" not "added feature"
+- No period at the end of the subject
+- Subject under 72 characters
+- Body explains **why** the change was made, not what was changed (the diff shows that)
+- Reference JIRA tickets in the body when applicable
+
+## Examples
+
+```
+feat(warranty): add expense section validation
+
+Enforce required fields and cross-field validation for the expenses
+section before allowing claim submission.
+```
+
+```
+fix(auth): handle expired refresh token gracefully
+
+Redirect to /authentication instead of showing a blank screen when
+the refresh token is no longer valid.
+```

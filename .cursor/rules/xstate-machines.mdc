@@ -1,0 +1,56 @@
+---
+description: "Use when creating, modifying, or debugging state machines, workflow logic, or multi-step form flows. Apply when the user mentions 'XState', 'state machine', 'machine state', 'transition', 'warranty flow', 'ticket review flow', or 'multi-step'."
+globs: ["**/machines/**/*.js"]
+alwaysApply: false
+---
+
+# XState v5 Rules
+
+## Version Enforcement
+
+This project uses **XState v5** (`^5.21.0`) with `@xstate/react` v6. Do NOT use XState v4 syntax.
+
+## Creating Machines
+
+```js
+import { createMachine, assign } from "xstate";
+
+export const myMachine = createMachine(
+  {
+    id: "machineName",
+    initial: "idle",
+    context: { /* initial context */ },
+    states: {
+      idle: {
+        on: {
+          EVENT_NAME: {
+            target: "nextState",
+            actions: "actionName",
+          },
+        },
+      },
+    },
+  },
+  {
+    actions: {
+      actionName: assign({
+        field: (ctx) => ctx.event.value,
+      }),
+    },
+  }
+);
+```
+
+## Prohibited v4 Patterns
+
+- Do NOT use `services` key — use `actors` in v5
+- Do NOT use `context.event` inside `assign` with destructured `(context, event)` signature — use `(ctx) => ctx.event`
+- Do NOT use `Machine()` — use `createMachine()`
+- Do NOT use `send()` from actions — use `raise()` or event-based transitions
+
+## Usage in Components
+
+```jsx
+import { useMachine } from "@xstate/react";
+const [state, send] = useMachine(myMachine);
+```

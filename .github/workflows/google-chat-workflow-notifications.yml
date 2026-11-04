@@ -1,0 +1,179 @@
+# Sends Google Chat notifications when deploy workflows start and finish.
+# Triggered via workflow_run (no changes to deploy workflows). Requires this file on develop
+# and repo secret GOOGLE_CHAT_DEPLOYMENT_WEBHOOK_URL.
+
+name: Deployment Notifications
+
+on:
+  workflow_run:
+    workflows:
+      - Deploy to AWS S3 CloudFront
+      - Deploy to Production (Release)
+    types:
+      - requested
+      - completed
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  notify:
+    name: Notify deployment result
+    runs-on: ubuntu-latest
+    if: >
+      (github.event.action == 'requested' ||
+      (github.event.action == 'completed' &&
+      (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled'))) &&
+      (
+        github.event.workflow_run.name == 'Deploy to Production (Release)' ||
+        github.event.workflow_run.name == 'Deploy to AWS S3 CloudFront'
+      )
+    steps:
+      - name: Prepare notification payload
+        id: prepare
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const run = context.payload.workflow_run;
+            const eventAction = context.payload.action || '';
+            const runId = run.id;
+            const isProdWorkflow = run.name === 'Deploy to Production (Release)';
+            const branch = run.head_branch || '';
+
+            const jobs = await github.paginate(
+              github.rest.actions.listJobsForWorkflowRun,
+              {
+                owner,
+                repo,
+                run_id: runId,
+                per_page: 100
+              }
+            );
+
+            const normalizeDeployEnv = (envName) => {
+              if (!envName) return '';
+              if (envName === 'prod' || envName === 'prod-deploy-approval') return 'prod';
+              if (envName === 'stg' || envName === 'stg-deploy-approval') return 'stg';
+              if (envName === 'dev') return 'dev';
+              return envName;
+            };
+
+            const resolveEnvironment = () => {
+              if (isProdWorkflow) return 'prod';
+
+              const buildJob = jobs.find((job) => job.name === 'build');
+              const buildEnv = normalizeDeployEnv(buildJob?.environment?.name);
+              if (buildEnv) return buildEnv;
+
+              // Fallback when jobs are not yet available (e.g. very early requested event)
+              if (branch.startsWith('release/')) return 'stg';
+              return 'dev';
+            };
+
+            const environment = resolveEnvironment();
+
+            let failedJobName = '';
+            let failedStepName = '';
+
+            if (run.conclusion === 'failure') {
+              const failedJob = jobs.find((job) => job.conclusion === 'failure');
+              if (failedJob) {
+                failedJobName = failedJob.name || '';
+                const failedStep = (failedJob.steps || []).find((step) => step.conclusion === 'failure');
+                failedStepName = failedStep ? (failedStep.name || '') : '';
+              }
+            }
+
+            core.setOutput('repository', `${owner}/${repo}`);
+            core.setOutput('workflow_name', run.name || '');
+            core.setOutput('environment', environment);
+            core.setOutput('run_id', String(runId));
+            core.setOutput('run_number', String(run.run_number || ''));
+            core.setOutput('branch', run.head_branch || '');
+            core.setOutput('commit_sha', run.head_sha || '');
+            core.setOutput('actor', run.actor?.login || '');
+            core.setOutput('status', run.status || '');
+            core.setOutput('event_action', eventAction);
+            core.setOutput('conclusion', run.conclusion || '');
+            core.setOutput('run_url', run.html_url || '');
+            core.setOutput('failed_job', failedJobName);
+            core.setOutput('failed_step', failedStepName);
+
+      - name: Send Google Chat notification
+        env:
+          GOOGLE_CHAT_WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_DEPLOYMENT_WEBHOOK_URL }}
+          REPOSITORY: ${{ steps.prepare.outputs.repository }}
+          WORKFLOW_NAME: ${{ steps.prepare.outputs.workflow_name }}
+          ENVIRONMENT: ${{ steps.prepare.outputs.environment }}
+          RUN_ID: ${{ steps.prepare.outputs.run_id }}
+          RUN_NUMBER: ${{ steps.prepare.outputs.run_number }}
+          BRANCH: ${{ steps.prepare.outputs.branch }}
+          COMMIT_SHA: ${{ steps.prepare.outputs.commit_sha }}
+          ACTOR: ${{ steps.prepare.outputs.actor }}
+          RUN_STATUS: ${{ steps.prepare.outputs.status }}
+          EVENT_ACTION: ${{ steps.prepare.outputs.event_action }}
+          CONCLUSION: ${{ steps.prepare.outputs.conclusion }}
+          RUN_URL: ${{ steps.prepare.outputs.run_url }}
+          FAILED_JOB: ${{ steps.prepare.outputs.failed_job }}
+          FAILED_STEP: ${{ steps.prepare.outputs.failed_step }}
+        run: |
+          if [ -z "$GOOGLE_CHAT_WEBHOOK_URL" ]; then
+            echo "::warning::GOOGLE_CHAT_DEPLOYMENT_WEBHOOK_URL is not configured. Skipping notification."
+            exit 0
+          fi
+
+          SHORT_SHA="$(echo "$COMMIT_SHA" | cut -c1-8)"
+          STATUS_LABEL="TRIGGERED"
+
+          if [ "$EVENT_ACTION" = "completed" ]; then
+            if [ "$CONCLUSION" = "success" ]; then
+              STATUS_LABEL="SUCCESS"
+            elif [ "$CONCLUSION" = "failure" ]; then
+              STATUS_LABEL="FAILED"
+            elif [ "$CONCLUSION" = "cancelled" ]; then
+              STATUS_LABEL="CANCELLED"
+            else
+              STATUS_LABEL="OTHER_STATUS"
+            fi
+          fi
+
+          EXTRA_CONTEXT=""
+          if [ "$EVENT_ACTION" = "completed" ] && [ "$CONCLUSION" = "failure" ]; then
+            if [ -n "$FAILED_JOB" ]; then
+              EXTRA_CONTEXT="${EXTRA_CONTEXT}"$'\n'"- Failed job: ${FAILED_JOB}"
+            fi
+            if [ -n "$FAILED_STEP" ]; then
+              EXTRA_CONTEXT="${EXTRA_CONTEXT}"$'\n'"- Failed step: ${FAILED_STEP}"
+            fi
+          fi
+
+          if [ "$EVENT_ACTION" = "requested" ]; then
+            MESSAGE="Deployment ${STATUS_LABEL}
+            - Repository: ${REPOSITORY}
+            - Workflow: ${WORKFLOW_NAME}
+            - Environment: ${ENVIRONMENT}
+            - Run: #${RUN_NUMBER}
+            - Branch: ${BRANCH}
+            - Commit: ${SHORT_SHA}
+            - Triggered by: ${ACTOR}
+            - Details: ${RUN_URL}"
+          else
+            MESSAGE="Deployment ${STATUS_LABEL}
+            - Workflow: ${WORKFLOW_NAME}
+            - Environment: ${ENVIRONMENT}
+            - Run: #${RUN_NUMBER}${EXTRA_CONTEXT}
+            - Details: ${RUN_URL}"
+          fi
+
+          PAYLOAD=$(jq -n --arg text "$MESSAGE" '{text: $text}')
+          THREAD_KEY="deploy-${RUN_ID}"
+          if [[ "$GOOGLE_CHAT_WEBHOOK_URL" == *\?* ]]; then
+            GOOGLE_CHAT_THREAD_URL="${GOOGLE_CHAT_WEBHOOK_URL}&threadKey=${THREAD_KEY}&messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD"
+          else
+            GOOGLE_CHAT_THREAD_URL="${GOOGLE_CHAT_WEBHOOK_URL}?threadKey=${THREAD_KEY}&messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD"
+          fi
+
+          curl -sS -X POST -H "Content-Type: application/json" --data "$PAYLOAD" "$GOOGLE_CHAT_THREAD_URL"

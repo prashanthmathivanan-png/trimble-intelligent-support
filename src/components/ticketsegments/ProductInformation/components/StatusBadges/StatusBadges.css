@@ -1,0 +1,32 @@
+.status-badges-container {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.status-badge-success,
+.status-badge-error {
+  border-radius: 1rem;
+  padding: 0 0.5rem;
+}
+
+.status-badge-success,
+.status-badge-success:hover {
+  color: #006638;
+  background: #e0eccf;
+  border-color: #e0eccf;
+}
+
+.status-badge-error,
+.status-badge-error:hover {
+  color: #ab1f26;
+  background: #fbd4d7;
+  border-color: #fbd4d7;
+}
+
+.status-badge {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}

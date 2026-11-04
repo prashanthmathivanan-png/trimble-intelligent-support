@@ -1,0 +1,62 @@
+---
+description: "Use when writing, modifying, or reviewing tests, test files, mocks, or test utilities. Apply when the user mentions 'test', 'coverage', 'unit test', 'mock', 'vitest', 'testing library', 'assert', 'verify behavior', or 'add tests'."
+globs: ["**/*.test.jsx", "**/*.test.js"]
+alwaysApply: false
+---
+
+# Testing Patterns
+
+## Stack
+
+- **Runner**: Vitest 3.x with `globals: true` (no need to import `describe`, `it`, `expect`, `vi`)
+- **DOM**: jsdom
+- **Libraries**: `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`
+- **Setup**: `src/test/setup.js` imports `@testing-library/jest-dom`
+
+## File Conventions
+
+- Test files are co-located with source: `Component.test.jsx` next to `Component.jsx`
+- Service tests: `serviceName.test.js` next to `serviceName.js`
+- Use `.test.jsx` for component tests (JSX needed), `.test.js` for pure logic
+
+## Mocking
+
+```js
+// Mock a module
+vi.mock("../../services/TokenService/tokenService", () => ({
+  default: { getAuthHeader: vi.fn(), getValidAccessToken: vi.fn() },
+}));
+
+// Mock XState
+vi.mock("@xstate/react", () => ({
+  useMachine: vi.fn(),
+}));
+
+// Mock fetch
+global.fetch = vi.fn();
+```
+
+## Test Utilities
+
+Import from `src/test-utils/`:
+
+| File | Exports |
+|------|---------|
+| `testHelpers.js` | `expectDataAttributes`, `expectTextContent`, `waitForElement`, `createApiErrorTestSuite`, `createRenderTestSuite` |
+| `mockFactories.jsx` | `createMockModusComponent`, `createMockModusLoader`, `createMockFetchResponse`, `createMockTicketSegment`, `createCommonBeforeEach` |
+| `serviceMocks.js` | Shared service mock setups |
+
+## Routing in Tests
+
+Wrap components that use `useNavigate`/`useLocation` in `BrowserRouter`:
+```jsx
+import { BrowserRouter } from "react-router-dom";
+render(<BrowserRouter><MyComponent /></BrowserRouter>);
+```
+
+## Common Patterns
+
+- Use `vi.clearAllMocks()` in `beforeEach`
+- Mock `NotificationProvider` when the component uses `useNotifications()`
+- Use `screen.getByTestId()` / `screen.getByText()` for queries
+- Use `userEvent` for realistic user interactions (click, type, tab)

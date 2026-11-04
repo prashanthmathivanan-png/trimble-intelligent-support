@@ -1,0 +1,34 @@
+---
+description: "Use when adding, modifying, or reviewing routes, pages, navigation, or URL paths. Apply when the user asks to 'add a page', 'create a route', 'navigate to', 'redirect', 'protect a route', or 'add a new view'."
+globs: ["src/routers/**/*.jsx", "src/routers/**/*.js"]
+alwaysApply: false
+---
+
+# React Router v7 Rules
+
+## Router Configuration
+
+- Routes are defined in `src/routers/router.jsx` using `createBrowserRouter` with a nested `children` array
+- The root element is `<Outlet />` with `errorElement: <ErrorFallback />`
+- Do NOT use legacy `<Routes>`, `<Route>`, or `<Switch>` patterns from React Router v5/v6
+- Protected routes use `<AuthGuard>` wrappers around page components
+- Public auth/logout routes should render route components directly without `<AuthGuard>`
+
+## Route Object Pattern
+
+```jsx
+{
+  path: "/path",
+  element: (
+    <AuthGuard>
+      <PageComponent />
+    </AuthGuard>
+  ),
+}
+```
+
+## Navigation
+
+- Use `useNavigate()` for programmatic navigation (only inside `RouterProvider` context)
+- Use `useLocation()` to read current path/state
+- Use `useSearchParams()` for query parameters

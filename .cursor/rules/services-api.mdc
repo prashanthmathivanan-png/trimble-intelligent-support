@@ -1,0 +1,70 @@
+---
+description: "Use when creating, modifying, or reviewing API services, fetch calls, data mappers, or backend integrations. Apply when the user mentions 'API', 'service', 'endpoint', 'fetch data', 'data mapper', 'backend', 'integration', or 'tokenService'."
+globs: ["src/services/**/*.js"]
+alwaysApply: false
+---
+
+# Service & API Patterns
+
+## Service Structure
+
+Services live in `src/services/{DomainName}/` as plain exported objects or classes.
+
+### Standard Service Pattern
+
+```js
+import tokenService from "../TokenService/tokenService";
+import { get } from "../../config/prod-config";
+import { API_ROUTES } from "../../enums/apiRoutes";
+
+export const MyService = {
+  getData: async (params = {}) => {
+    const authHeader = await tokenService.getAuthHeader();
+    if (!authHeader) {
+      throw new Error("Authentication required. Please log in.");
+    }
+
+    const baseApiUrl = get("apiBaseUrl") || "/api";
+    const url = `${baseApiUrl}/${API_ROUTES.MY_ROUTE}/resource`;
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        ...authHeader,
+      },
+    });
+
+    if (!response.ok) {
+      // Handle specific status codes (401, 403, 404, 400, 500)
+    }
+
+    return await response.json();
+  },
+};
+```
+
+## Key Dependencies
+
+- `tokenService.getAuthHeader()` — returns auth header object or `null`
+- `get("apiBaseUrl")` — reads API base URL from env config
+- `API_ROUTES` enum — centralized route path segments in `src/enums/apiRoutes.js`
+
+## API Routes Enum
+
+```js
+export const API_ROUTES = {
+  ACCOUNT_MANAGEMENT: "account-management",
+  EXPENSE_MANAGEMENT: "expense-management",
+  PRODUCT_MANAGEMENT: "product-management",
+  CASE_MANAGEMENT: "case-management",
+};
+```
+
+## DataMappers
+
+`src/services/DataMappers/` contains functions that transform API responses (DTOs) into UI-friendly shapes and vice versa. Keep API shapes decoupled from form state.
+
+## Error Handling
+
+Handle these HTTP statuses consistently: 400 (parse error body), 401 (session expired), 403 (forbidden), 404 (not found), 409 (conflict), 500 (server error). Throw structured error objects with `status`, `message`, and `code`.

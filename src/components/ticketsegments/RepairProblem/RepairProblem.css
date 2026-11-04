@@ -1,0 +1,69 @@
+.repair-problem-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.repair-problem-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  opacity: 1;
+  animation: repairProblemFadeIn 0.7s ease backwards;
+}
+
+.repair-problem-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  border-radius: 1rem;
+  padding: 1.2rem 1rem 0.2rem 1rem;
+  border: 1px solid #e0e0e0;
+}
+
+.repair-problem-fields {
+  width: 100%;
+}
+
+.repair-problem-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.repair-problem-atlas-card {
+  gap: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 0.2rem;
+}
+
+.repair-problem-atlas-title {
+  font-size: var(--font-body-1-size, 18px);
+  line-height: var(--font-body-1-line-height, 28px);
+  font-weight: var(--font-body-1-weight, 400);
+  color: #6a6e79;
+}
+
+.repair-problem-atlas-fields {
+  margin-top: -0.2rem;
+}
+
+.repair-problem-main-card {
+  gap: 1.2rem;
+}
+
+.repair-problem-attachments-fields {
+  margin-top: -0.25rem;
+}
+
+@keyframes repairProblemFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

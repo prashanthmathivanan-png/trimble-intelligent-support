@@ -1,0 +1,38 @@
+.expenses-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  animation: fadeInSlide 0.7s ease;
+}
+
+.expenses-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.expenses-content .form-grid {
+  margin-bottom: 0;
+}
+
+.expenses-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.expenses-container.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

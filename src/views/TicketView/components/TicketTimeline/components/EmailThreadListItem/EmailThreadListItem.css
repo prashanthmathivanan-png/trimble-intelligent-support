@@ -1,0 +1,82 @@
+.email-thread-item {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid #e0e1e9;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.email-thread-item:last-child {
+  border-bottom: none;
+}
+
+.email-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background-color: #0063a3;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.email-thread-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.email-thread-subject-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.email-thread-subject {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 24rem;
+}
+
+.email-thread-from-name {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.email-thread-meta-icons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.email-thread-time {
+  color: #6a6e79;
+  flex-shrink: 0;
+}
+
+.email-attachment-icon {
+  color: #6a6e79;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.email-thread-email {
+  color: #6a6e79;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

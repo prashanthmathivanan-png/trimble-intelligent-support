@@ -1,0 +1,145 @@
+.export-case-pdf-dropdown {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.export-case-pdf-trigger {
+  box-sizing: border-box;
+  width: 109px;
+  min-width: 109px;
+  height: 32px;
+  padding: 0 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border: none !important;
+  border-radius: 0.25rem;
+  background: #ffffff !important;
+  color: #252a2e;
+  box-shadow: none !important;
+}
+
+.export-case-pdf-trigger:hover:not(:disabled),
+.export-case-pdf-trigger.is-open {
+  background: #e0e1e9 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.export-case-pdf-trigger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.export-case-pdf-trigger-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.export-case-pdf-menu {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  right: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  width: 200px;
+  min-height: 222px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  box-shadow:
+    0 0.25rem 0.5rem rgba(37, 42, 46, 0.12),
+    0 0 0.0625rem rgba(37, 42, 46, 0.16);
+}
+
+.export-case-pdf-menu-title {
+  margin: 0;
+  color: #252a2e;
+}
+
+.export-case-pdf-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  flex: 1 1 auto;
+}
+
+.export-case-pdf-options modus-wc-checkbox,
+.export-case-pdf-options label {
+  display: flex;
+  align-items: center;
+}
+
+.export-case-pdf-download {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: auto;
+  min-height: 2rem;
+  padding: 0.5rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: none;
+  border-radius: 0.25rem;
+  background-color: #0063a3;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.export-case-pdf-download:hover:not(:disabled):not(.is-downloading) {
+  background-color: #004f83;
+}
+
+.export-case-pdf-download:focus-visible {
+  outline: 2px solid #0063a3;
+  outline-offset: 2px;
+}
+
+/* Empty selection + downloading: muted blue, never washed-out white. */
+.export-case-pdf-download.is-disabled-empty,
+.export-case-pdf-download.is-downloading,
+.export-case-pdf-download:disabled {
+  background-color: #5ba3d4;
+  color: #ffffff;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.export-case-pdf-download.is-downloading {
+  cursor: wait;
+}
+
+.export-case-pdf-download-spinner {
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: export-case-pdf-spin 0.7s linear infinite;
+}
+
+@keyframes export-case-pdf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 768px) {
+  .export-case-pdf-menu {
+    right: 0;
+    left: auto;
+    max-width: min(200px, calc(100vw - 2rem));
+  }
+}

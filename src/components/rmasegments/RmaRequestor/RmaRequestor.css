@@ -1,0 +1,86 @@
+.rma-requestor-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.rma-requestor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  animation: fadeInSlide 0.7s ease;
+}
+
+.rma-requestor-section .form-section-info-wrapper {
+  gap: 0;
+}
+
+.rma-requestor-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  background-color: var(--modus-card-bg, #fff);
+  border-radius: 1rem;
+  padding: 1.2rem 1rem 0.2rem 1rem;
+  border: 1px solid #e0e0e0;
+}
+
+.rma-requestor-fields {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rma-requestor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  width: 100%;
+}
+
+.rma-requestor-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rma-requestor-field-full {
+  grid-column: 1 / -1;
+}
+
+.rma-requestor-field .return-address-field--form {
+  width: 100%;
+}
+
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1024px) {
+  .rma-requestor-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .rma-requestor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rma-requestor-container {
+    gap: 1rem;
+  }
+
+  .rma-requestor-section {
+    gap: 0.6rem;
+  }
+}

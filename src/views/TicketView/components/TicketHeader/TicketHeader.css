@@ -1,0 +1,119 @@
+.ticket-header-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.section-content {
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border: 1px solid #e0e1e9;
+  padding: 1rem;
+  border-radius: 1rem;
+  gap: 1rem;
+}
+
+.subsection {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.subsection-row {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.subsection-row .subsection {
+  flex: 1;
+}
+
+.subsection-row .subsection:not(:last-child) {
+  padding-right: 1.5rem;
+  border-right: 1px solid #e0e0e0;
+}
+
+.expense-columns {
+  display: flex;
+  gap: 1rem;
+}
+
+.expense-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.expense-column .ticket-header-fields .ticket-header-grid {
+  padding-bottom: 0.5rem;
+}
+
+.total-labor-row {
+  padding-bottom: 2rem;
+}
+
+.ticket-header-fields .form-section-info-adjacent.total-amount-row .form-section-info-label,
+.ticket-header-fields
+  .form-section-info-adjacent.total-amount-row
+  .form-section-info-text-wrapper
+  span {
+  font-weight: 700;
+  color: #585c65;
+}
+
+.ticket-header-fields .form-grid {
+  margin-bottom: 0;
+}
+
+.ticket-header-fields .ticket-header-grid.rma-resolution-grid {
+  column-gap: 1rem;
+  row-gap: 1rem;
+}
+
+.attachment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.attachment-list modus-wc-chip .modus-wc-chip.modus-wc-btn.modus-wc-btn-sm {
+  display: inline-flex;
+  align-items: center;
+  max-width: 9rem;
+  height: auto;
+  padding: 0.5rem;
+  justify-content: flex-start;
+}
+
+.attachment-list modus-wc-chip .modus-wc-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 6.25rem;
+  max-width: 6.25rem;
+  display: inline-block;
+}
+
+.upload-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  z-index: 9999;
+  gap: 1rem;
+}

@@ -1,0 +1,138 @@
+# Automatic PR labeling based on file changes and branch names for Smart Entry Portal Frontend
+# GitHub Actions Labeler v5 schema: each label maps to an array of config objects
+
+# ============================================================
+# Branch-based labels (deploy target & PR type)
+# ============================================================
+
+# Deploy environment labels (based on base branch the PR targets)
+deploy/dev:
+  - base-branch: "develop"
+
+deploy/stg:
+  - base-branch: "release/**"
+
+deploy/prod:
+  - base-branch: "production"
+  - base-branch: "main"
+
+# PR type labels (based on source branch name)
+feature:
+  - head-branch: "feature/**"
+
+bug:
+  - head-branch: "bugfix/**"
+
+hotfix:
+  - head-branch: "hotfix/**"
+
+chore:
+  - head-branch: "chore/**"
+
+enhancement:
+  - head-branch: "enhancement/**"
+
+integration:
+  - head-branch: "integration/**"
+
+ux:
+  - head-branch: "ux/**"
+
+# ============================================================
+# File-change-based labels
+# ============================================================
+
+# Components
+components:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/components/**/*"
+
+# Views / Pages
+views:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/views/**/*"
+
+# Services
+services:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/services/**/*"
+
+# Hooks
+hooks:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/hooks/**/*"
+
+# Providers / Context
+providers:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/providers/**/*"
+
+# Utilities
+utils:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/utils/**/*"
+
+# Routing
+routing:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/routers/**/*"
+
+# Tests
+tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.test.*"
+          - "src/test/**/*"
+          - "src/test-utils/**/*"
+
+# Configuration
+config:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "*.config.js"
+          - "src/config/**/*"
+          - ".env*"
+
+# CI/CD & ops
+ci-cd:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**/*"
+          - "scripts/**/*"
+
+# Documentation
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.md"
+          - "docs/**/*"
+
+# Dependencies
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "package.json"
+          - "package-lock.json"
+
+# Styles
+styles:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.css"
+          - "**/*.scss"
+
+# Guard / Auth
+auth:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/guard/**/*"
+          - "src/utils/AuthUtil/**/*"
+          - "src/services/AuthenticationService/**/*"
+          - "src/services/TokenService/**/*"

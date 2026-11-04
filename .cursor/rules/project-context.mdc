@@ -1,0 +1,24 @@
+---
+description: "Core project architecture for SEP Frontend"
+alwaysApply: true
+---
+
+# SEP Frontend — Project Context
+
+- **App**: Smart Entry Portal (sep-frontend) — warranty claims, case dashboard, ticket review
+- **Stack**: Vite 7, React 19, React Router v7, XState 5, Vitest
+- **Component Library**: `@trimble-oss/moduswebcomponents-react` (React 19 wrappers) + `@trimble-oss/moduswebcomponents` (raw Web Components registered via `defineCustomElements()`)
+- **Entry**: `src/init/Main/main.jsx`
+- **Provider hierarchy** (do NOT alter this order):
+  ```
+  ErrorBoundary → NotificationProvider → RouterProvider
+  ```
+- **Routing**: `src/routers/router.jsx` using `createBrowserRouter` with nested `children` array. Protected routes wrap pages in `<AuthGuard>`
+- **Auth**: TID OAuth + PKCE via `TokenService`. `AuthGuard` validates tokens and permissions before rendering children
+- **State**: XState machines for multi-step flows (`warrantyClaimMachine`, `ticketReviewMachine`). React Context for notifications. Local hooks elsewhere
+- **Config**: `src/config/prod-config.js` reads `import.meta.env.VITE_*` vars. Use `get("key")` to access
+- **API routes**: defined in `src/enums/apiRoutes.js` — `ACCOUNT_MANAGEMENT`, `EXPENSE_MANAGEMENT`, `PRODUCT_MANAGEMENT`, `CASE_MANAGEMENT`
+
+## Skill Routing
+
+For each prompt, first evaluate whether one or more skills apply. Use `.cursor/skills/skill-router/SKILL.md` to map prompt intent to relevant skills (`scaffold-component`, `scaffold-route`, `scaffold-service`, `scaffold-test`, `pr-description`). If a skill matches, read that skill before implementing. If multiple intents are present, combine matching skills. If no skill strongly matches, continue with rules-only guidance.

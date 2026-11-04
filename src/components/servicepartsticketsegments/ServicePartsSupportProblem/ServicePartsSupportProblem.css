@@ -1,0 +1,44 @@
+.service-parts-support-problem-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.service-parts-support-problem-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  opacity: 1;
+  animation: servicePartsSupportProblemFadeIn 0.7s ease backwards;
+}
+
+.service-parts-support-problem-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  border-radius: 1rem;
+  padding: 1.2rem 1rem 0.2rem 1rem;
+  border: 1px solid #e0e0e0;
+}
+
+.service-parts-support-problem-fields {
+  width: 100%;
+}
+
+.service-parts-support-problem-field .form-section-readonly-table {
+  width: 100%;
+  max-width: 100%;
+  margin-top: 0.25rem;
+}
+
+@keyframes servicePartsSupportProblemFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

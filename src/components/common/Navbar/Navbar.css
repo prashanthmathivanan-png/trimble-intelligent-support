@@ -1,0 +1,200 @@
+.navbar-title {
+  color: #000;
+  font-weight: 500;
+  font-family: "Open Sans", sans-serif;
+  padding-top: 2px;
+  font-size: 24px;
+}
+
+.navbar-wrapper {
+  position: relative;
+  width: 100%;
+  z-index: 10;
+}
+
+.navbar-bg {
+  position: fixed;
+  top: 0;
+  width: 45vw;
+  height: 56px;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.fixed-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 11;
+  background: transparent;
+}
+
+.navbar-layout-slider {
+  border: #e0e1e9 solid 1px;
+  border-radius: 15px;
+  padding: 10px;
+  margin-top: 10px;
+}
+
+/* Hide hamburger while preserving its layout space; do not match other square buttons (e.g. notifications). */
+modus-wc-navbar .modus-wc-navbar [slot="start"] .modus-wc-btn-square:where(.modus-wc-btn-sm) {
+  visibility: hidden;
+}
+
+/* Disable hamburger menu interaction while preserving layout */
+modus-wc-navbar .modus-wc-navbar [slot="start"] .main-menu {
+  display: none !important;
+}
+
+/* Modus Overwrites */
+modus-wc-navbar .modus-wc-navbar {
+  border-bottom: 1px solid #e0e1e9;
+}
+
+modus-wc-navbar
+  .modus-wc-navbar
+  [slot="start"]
+  .logo.modus-wc-btn.modus-wc-btn-borderless.modus-wc-btn-primary {
+  padding-right: 0;
+  margin-right: 0;
+  padding-left: 0;
+}
+
+modus-wc-navbar
+  .modus-wc-navbar
+  [slot="end"]
+  .user-button.modus-wc-btn.modus-wc-btn-borderless.modus-wc-btn-primary {
+  background-color: transparent;
+}
+
+modus-wc-navbar
+  .modus-wc-navbar:not(.logo)
+  .modus-wc-btn.modus-wc-btn-borderless.modus-wc-btn-primary {
+  background-color: white;
+}
+
+modus-wc-navbar .modus-wc-card-actions {
+  display: none;
+}
+
+/* Hide the built-in Modus user card so our custom dropdown shows instead */
+modus-wc-navbar .user.visible modus-wc-card {
+  display: none !important;
+}
+
+.user-dropdown-panel {
+  position: fixed;
+  top: calc(var(--homepage-banner-height, 0px) + 48px);
+  right: 12px;
+  z-index: 20;
+  background: white;
+  border: 1px solid #e0e1e9;
+  border-radius: 8px;
+  box-shadow:
+    0 4px 6px -4px rgba(0, 0, 0, 0.1),
+    0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  min-width: 180px;
+  overflow: hidden;
+}
+
+.dropdown-user-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+}
+
+.dropdown-user-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dropdown-user-avatar.initials {
+  background-color: #0063a3;
+  color: white;
+}
+
+.dropdown-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dropdown-user-info {
+  min-width: 0;
+}
+
+.dropdown-user-name,
+.dropdown-user-email {
+  display: block;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-user-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: #252a2e;
+}
+
+.dropdown-user-email {
+  font-size: 12px;
+  color: #6a6e79;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  gap: 24px;
+}
+
+.dropdown-item:hover {
+  background-color: #f1f1f6;
+}
+
+.dropdown-item modus-wc-icon {
+  color: #6a6e79;
+  flex-shrink: 0;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background-color: #e0e1e9;
+  margin: 0;
+}
+
+.notification-badge {
+  position: fixed;
+  top: 0.5rem;
+  right: 3.1rem;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  background-color: #da212c;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.55rem;
+  padding: 0.2rem;
+  z-index: 15;
+  pointer-events: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  font-family: "Open Sans", sans-serif;
+}

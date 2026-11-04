@@ -1,0 +1,28 @@
+@import "../FieldMessageStyles/field-message-styles.css";
+
+/* Modus Overwrites */
+modus-wc-textarea {
+  color: #585c65;
+}
+
+modus-wc-input-label .modus-wc-input-label.modus-wc-input-label-size-md {
+  font-size: var(--font-form-labels-size, 14px);
+  font-weight: var(--font-form-labels-weight, 700);
+  line-height: var(--font-form-labels-line-height, 24px);
+  color: #6a6e79;
+}
+
+.form-section-textarea-wrapper:not([data-field-message-type])
+  modus-wc-textarea
+  textarea:not(:disabled) {
+  border-color: #585c65;
+}
+
+.form-section-textarea-wrapper[data-field-message-type] modus-wc-textarea textarea {
+  border-color: var(--current-field-border-color);
+}
+
+.form-section-textarea-wrapper[data-field-message-type="error"] modus-wc-textarea textarea {
+  border-color: var(--field-message-error-color);
+  box-shadow: 0 0 0 1px var(--field-message-error-color) inset;
+}

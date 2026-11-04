@@ -1,0 +1,133 @@
+.form-section-search-table-modal-header {
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-bottom: 0.2rem;
+  width: 100%;
+}
+
+.form-section-search-table-modal-body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 92%;
+  position: relative;
+}
+
+.form-section-search-table-container {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  min-height: 0;
+  padding-bottom: 3rem;
+}
+
+.form-section-search-table-modal-footer-wrapper {
+  display: flex;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1.5rem 0.5rem 1.5rem;
+  border-top: 1px solid #e0e0e0;
+  background-color: white;
+  z-index: 10;
+}
+
+.form-section-search-table-pagination-info {
+  flex: 1;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.form-section-search-table-pagination-info span {
+  font-size: 0.875rem;
+  color: #585c65;
+}
+
+.form-section-search-table-pagination-controls {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.form-section-search-table-modal-footer-buttons {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.form-section-search-table-search {
+  margin-left: auto;
+  width: 250px;
+  position: relative;
+}
+
+.form-section-search-table-search-icon {
+  position: absolute;
+  right: 0.5rem;
+  top: 0.5rem;
+  cursor: pointer;
+}
+
+.form-section-search-table-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 1rem;
+}
+
+/* Modus Overwrites */
+modus-wc-modal .modus-wc-modal[open] .modus-wc-modal-box {
+  width: 100%;
+  min-width: 90vw;
+  height: calc(100vh - 125px);
+  padding: 1rem 1.5rem;
+  border-radius: 0.5rem;
+  background-color: white;
+  overflow: hidden;
+}
+
+modus-wc-modal .modus-wc-py-4 {
+  padding-bottom: 0;
+  padding-top: 0.7rem;
+}
+
+modus-wc-table .modus-wc-overflow-x-auto {
+  border-radius: 0.5rem;
+}
+
+.modus-wc-table.modus-wc-table-density-compact td,
+.modus-wc-table.modus-wc-table-density-compact th {
+  border: none;
+  border-right: 1px solid #e0e0e0;
+}
+
+.modus-wc-table.modus-wc-table-density-compact td:last-child,
+.modus-wc-table.modus-wc-table-density-compact th:last-child {
+  border-right: none;
+}
+
+modus-wc-typography p {
+  margin: 0;
+}
+
+.form-section-search-table-search modus-wc-text-input input {
+  font-weight: normal;
+}
+
+.modus-wc-modal::backdrop,
+.modus-wc-modal:not(dialog:not(.modus-wc-modal-open)) {
+  background-color: rgba(0, 0, 0, 0.2);
+}

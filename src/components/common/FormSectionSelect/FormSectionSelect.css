@@ -1,0 +1,59 @@
+@import "../FieldMessageStyles/field-message-styles.css";
+
+.form-section-select-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.form-section-select-wrapper modus-wc-loader[slot="icon"] {
+  position: absolute;
+  right: 0.8rem;
+  top: 2.1rem;
+  z-index: 3;
+}
+
+/* Modus Overwrites */
+modus-wc-select {
+  padding: 0;
+  width: 100%;
+}
+
+modus-wc-select modus-wc-input-label .modus-wc-input-label.modus-wc-input-label-size-sm {
+  font-size: var(--font-form-labels-size, 14px);
+  font-weight: var(--font-form-labels-weight, 700);
+  line-height: var(--font-form-labels-line-height, 24px);
+  color: #6a6e79;
+  border-radius: 0.25rem;
+  padding-bottom: 8px;
+}
+
+modus-wc-select .modus-wc-select-sm {
+  font-size: 0.8rem;
+  color: #585c65;
+}
+
+.form-section-select-wrapper modus-wc-select select {
+  border-color: #585c65;
+}
+
+.form-section-select-wrapper[data-field-message-type] modus-wc-select select {
+  border-color: var(--current-field-border-color);
+  box-shadow: 0 0 0 1px var(--current-field-border-color) inset;
+}
+
+.form-section-select-wrapper.loading modus-wc-select select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: none;
+  padding-right: 2.5rem;
+}
+
+.form-section-select-wrapper .modus-wc-select-disabled,
+.modus-wc-select:disabled,
+.modus-wc-select[disabled] {
+  background-color: #f1f1f6;
+  border-color: #f1f1f6;
+  opacity: 1;
+}
