@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, waitFor } from "@testing-library/react";
+import { render, waitFor, screen } from "@testing-library/react";
 import React from "react";
 import Navbar from "./Navbar";
 import { jwtDecode } from "jwt-decode";
@@ -22,6 +22,29 @@ vi.mock("jwt-decode", () => ({
 vi.mock("../../../utils/StorageUtil/storage-utils", () => ({
   getItem: vi.fn(),
 }));
+
+const setDashboardScopeMock = vi.fn();
+
+vi.mock("../../../views/HomePage/components/Dashboard/hooks/useTablePreferences", () => ({
+  useTablePreferences: () => ({
+    prefs: { dashboardScope: "me" },
+    setDashboardScope: setDashboardScopeMock,
+  }),
+}));
+
+vi.mock("../../../hooks/useAccountDisplay/useAccountDisplay", () => ({
+  useAccountDisplay: () => ({
+    companyName: "Acme Distributor",
+    companyLogoUrl: null,
+    companyFallbackLabel: "My company",
+  }),
+}));
+
+const clickMenuItem = (container, label) => {
+  const item = container.querySelector(`button.dropdown-item[data-label="${label}"]`);
+  expect(item).toBeTruthy();
+  item.click();
+};
 
 // Define navigateMock at the module level
 const navigateMock = vi.fn();
@@ -154,6 +177,18 @@ vi.mock("@trimble-oss/moduswebcomponents-react", () => {
 describe("Navbar Component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    if (!globalThis.localStorage?.getItem) {
+      const store = {};
+      globalThis.localStorage = {
+        getItem: (key) => store[key] ?? null,
+        setItem: (key, value) => {
+          store[key] = String(value);
+        },
+        removeItem: (key) => {
+          delete store[key];
+        },
+      };
+    }
   });
 
   it("should render without errors", () => {
@@ -342,6 +377,53 @@ describe("Navbar Component", () => {
     });
   });
 
+  it("should show scope controls above Training when user menu opens", async () => {
+    storageUtils.getItem.mockReturnValue(null);
+
+    const { container } = render(
+      <BrowserRouter>
+        <NotificationProvider>
+          <Navbar />
+        </NotificationProvider>
+      </BrowserRouter>
+    );
+
+    const navbar = container.querySelector("modus-wc-navbar");
+    navbar.dispatchEvent(new CustomEvent("userMenuOpenChange", { bubbles: true, detail: true }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("navbar-scope-section")).toBeInTheDocument();
+      expect(screen.getByTestId("navbar-scope-me")).toBeInTheDocument();
+      expect(screen.getByTestId("navbar-scope-company")).toHaveTextContent("Acme Distributor");
+    });
+  });
+
+  it("should set dashboard scope and close menu when a scope row is selected", async () => {
+    storageUtils.getItem.mockReturnValue(null);
+
+    const { container } = render(
+      <BrowserRouter>
+        <NotificationProvider>
+          <Navbar />
+        </NotificationProvider>
+      </BrowserRouter>
+    );
+
+    const navbar = container.querySelector("modus-wc-navbar");
+    navbar.dispatchEvent(new CustomEvent("userMenuOpenChange", { bubbles: true, detail: true }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("navbar-scope-company")).toBeInTheDocument();
+    });
+
+    screen.getByTestId("navbar-scope-company").click();
+    expect(setDashboardScopeMock).toHaveBeenCalledWith("company");
+
+    await waitFor(() => {
+      expect(container.querySelector(".user-dropdown-panel")).not.toBeInTheDocument();
+    });
+  });
+
   it("should show dropdown panel with Training, Factory Warranty Guide, FAQ, Sign out when user menu opens", async () => {
     storageUtils.getItem.mockReturnValue(null);
 
@@ -360,7 +442,9 @@ describe("Navbar Component", () => {
       const panel = container.querySelector(".user-dropdown-panel");
       expect(panel).toBeInTheDocument();
 
-      const items = panel.querySelectorAll(".dropdown-item");
+      const items = panel.querySelectorAll(
+        ".dropdown-item:not(.dropdown-scope-item)"
+      );
       expect(items).toHaveLength(4);
       expect(items[0].textContent).toContain("Training");
       expect(items[1].textContent).toContain("Factory Warranty Guide");
@@ -370,8 +454,8 @@ describe("Navbar Component", () => {
       const icons = panel.querySelectorAll("[data-icon='launch']");
       expect(icons).toHaveLength(3);
 
-      const divider = panel.querySelector(".dropdown-divider");
-      expect(divider).toBeInTheDocument();
+      const dividers = panel.querySelectorAll(".dropdown-divider");
+      expect(dividers.length).toBeGreaterThanOrEqual(2);
     });
   });
 
@@ -417,8 +501,7 @@ describe("Navbar Component", () => {
     navbar.dispatchEvent(new CustomEvent("userMenuOpenChange", { bubbles: true, detail: true }));
 
     await waitFor(() => {
-      const items = container.querySelectorAll(".dropdown-item");
-      items[0].click();
+      clickMenuItem(container, "Training");
     });
 
     expect(windowOpenSpy).toHaveBeenCalledWith(
@@ -446,8 +529,7 @@ describe("Navbar Component", () => {
     navbar.dispatchEvent(new CustomEvent("userMenuOpenChange", { bubbles: true, detail: true }));
 
     await waitFor(() => {
-      const items = container.querySelectorAll(".dropdown-item");
-      items[1].click();
+      clickMenuItem(container, "Factory Warranty Guide");
     });
 
     expect(windowOpenSpy).toHaveBeenCalledWith(
@@ -486,9 +568,7 @@ describe("Navbar Component", () => {
     navbar.dispatchEvent(new CustomEvent("userMenuOpenChange", { bubbles: true, detail: true }));
 
     await waitFor(() => {
-      const items = container.querySelectorAll("button.dropdown-item");
-      expect(items[2].textContent).toContain("FAQ");
-      items[2].click();
+      clickMenuItem(container, "FAQ");
     });
 
     await waitFor(() => {
@@ -519,8 +599,7 @@ describe("Navbar Component", () => {
     navbar.dispatchEvent(new CustomEvent("userMenuOpenChange", { bubbles: true, detail: true }));
 
     await waitFor(() => {
-      const items = container.querySelectorAll("button.dropdown-item");
-      items[3].click();
+      clickMenuItem(container, "Sign out");
     });
 
     expect(navigateMock).toHaveBeenCalledWith("/logout");

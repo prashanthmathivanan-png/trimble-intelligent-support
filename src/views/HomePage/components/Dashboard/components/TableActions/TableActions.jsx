@@ -7,9 +7,11 @@ import {
 } from "@trimble-oss/moduswebcomponents-react";
 import FilterDropdown from "../FilterDropdown/FilterDropdown";
 import SortDropdown from "../SortDropdown/SortDropdown";
+import ColumnsDropdown from "../ColumnsDropdown/ColumnsDropdown";
 import "./TableActions.css";
 
 const TableActions = ({
+  columnsProps,
   onSearch,
   onFilter,
   onSort,
@@ -19,6 +21,7 @@ const TableActions = ({
 }) => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isSortOpen, setIsSortOpen] = useState(false);
+  const [isColumnsOpen, setIsColumnsOpen] = useState(false);
   const [searchBoxOpen, setSearchBoxOpen] = useState(!!initialSearchTerm);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
@@ -126,6 +129,26 @@ const TableActions = ({
           currentSort={initialSortKey}
         />
       </div>
+      {columnsProps && (
+        <div className="columns-button-wrapper">
+          <ModusWcButton
+            size="md"
+            color="tertiary"
+            variant="borderless"
+            onClick={() => setIsColumnsOpen(!isColumnsOpen)}
+          >
+            <ModusWcIcon name="settings" size="xs" />
+            <ModusWcTypography size="md" weight="semibold" color="tertiary">
+              Customize
+            </ModusWcTypography>
+          </ModusWcButton>
+          <ColumnsDropdown
+            {...columnsProps}
+            isOpen={isColumnsOpen}
+            onClose={() => setIsColumnsOpen(false)}
+          />
+        </div>
+      )}
     </div>
   );
 };

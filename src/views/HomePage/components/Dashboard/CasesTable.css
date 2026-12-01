@@ -124,3 +124,34 @@
     transform: translateY(0);
   }
 }
+
+.cases-table-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  min-width: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.cases-table-toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.cases-table-scope-insight {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: #464b52;
+  padding: 0 0.25rem;
+}
+
+.cases-table-toolbar .table-actions-container {
+  width: auto;
+  flex: 0 0 auto;
+  margin-left: auto;
+}

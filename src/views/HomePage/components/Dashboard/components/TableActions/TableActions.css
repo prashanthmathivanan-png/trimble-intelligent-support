@@ -12,6 +12,7 @@
   position: relative;
 }
 
+.columns-button-wrapper,
 .sort-button-wrapper {
   position: relative;
 }
@@ -31,4 +32,24 @@
 
 .table-actions-search-box {
   width: 100%;
+}
+
+.columns-button-wrapper modus-wc-button,
+.columns-button-wrapper modus-wc-typography {
+  white-space: nowrap;
+}
+
+.columns-button-wrapper {
+  position: relative;
+}
+
+.columns-customized-dot {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.35rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #0063a3;
+  pointer-events: none;
 }

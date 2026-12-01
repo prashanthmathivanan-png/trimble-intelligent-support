@@ -165,3 +165,31 @@ modus-wc-progress.modus-wc-progress-container .modus-wc-progress {
 .cases-table-search modus-wc-text-input {
   width: 25%;
 }
+
+/* Pinned first column */
+.cases-table-wrapper.pin-first-column .modus-wc-table tbody td:first-child,
+.cases-table-wrapper.pin-first-column .modus-wc-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  background-color: #ffffff;
+  box-shadow: 1px 0 0 #e0e1e9;
+}
+
+.cases-table-wrapper.pin-first-column .modus-wc-table thead th:first-child {
+  z-index: 11;
+}
+
+.cases-table-wrapper.pin-first-column .modus-wc-table tbody td:first-child {
+  z-index: 5;
+}
+
+/* Compact density (mirrors comfortable overrides) */
+.modus-wc-table.modus-wc-table.modus-wc-table-density-compact th {
+  color: black;
+  padding: 0.4rem 0.8rem;
+}
+
+.modus-wc-table.modus-wc-table.modus-wc-table-density-compact td {
+  color: #171c1e;
+  padding: 0.15rem 0.8rem;
+}

@@ -4,9 +4,28 @@ import HomePage from "./HomePage";
 import { BrowserRouter } from "react-router-dom";
 import { NotificationProvider } from "../../providers/NotificationProvider";
 
+const createLocalStorageMock = () => {
+  let store = {};
+  return {
+    getItem: (key) => (key in store ? store[key] : null),
+    setItem: (key, value) => {
+      store[key] = String(value);
+    },
+    removeItem: (key) => {
+      delete store[key];
+    },
+    clear: () => {
+      store = {};
+    },
+  };
+};
+
 describe("HomePage Component", () => {
   beforeEach(() => {
-    // No mocks to clear
+    Object.defineProperty(window, "localStorage", {
+      value: createLocalStorageMock(),
+      configurable: true,
+    });
   });
 
   it("should render the HomePage with Navbar, HeroBanner, and CasesTable", () => {

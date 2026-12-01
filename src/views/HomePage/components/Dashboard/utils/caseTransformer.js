@@ -18,6 +18,7 @@ export const transformCasesToTableData = (cases) => {
     partNumber: caseItem.partNumber || "--",
     contactEmail: caseItem.requester || "--",
     subject: caseItem.subject || "--",
+    submittedAt: caseItem.submittedAt || null,
     dateTime: caseItem.submittedAt ? formatDateTime(caseItem.submittedAt) : "--",
   }));
 };

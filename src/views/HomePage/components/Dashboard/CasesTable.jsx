@@ -2,6 +2,10 @@ import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./CasesTable.css";
 import TableActions from "./components/TableActions/TableActions";
+import AnalyticsStrip from "./components/AnalyticsStrip/AnalyticsStrip";
+import { applyDashboardScope, DASHBOARD_SCOPES } from "./utils/dashboardScopeUtils";
+import { buildScopeInsight } from "./utils/scopeInsights";
+import { computeAnalytics, buildSampleRows, MIN_REAL_ROWS } from "../../../Analytics/analyticsUtils";
 import Table from "./components/Table/Table";
 import { dashboardColumns } from "./data/dashboardColumns";
 import { useDrafts } from "./hooks/useDrafts";
@@ -15,6 +19,7 @@ import {
   ModusWcButton,
 } from "@trimble-oss/moduswebcomponents-react";
 import { initialFilters } from "./data/filterConfig";
+import { useTablePreferences } from "./hooks/useTablePreferences";
 import { useNotifications } from "../../../../providers/useNotifications";
 import { STORAGE_KEYS, loadFromStorage, saveToStorage } from "./utils/storageUtils";
 import { resolveCaseTypeConfig, CASE_TYPES, CASE_TYPE_CONFIG } from "../../../../enums/caseTypes";
@@ -122,6 +127,46 @@ const CasesTable = ({ tableScrollEnabled = true, tableContentRef, onPageChange }
   const handleSort = useCallback((sortKey) => {
     setSortKey(sortKey);
   }, []);
+
+  // TODO: pass the signed-in user's id so preferences are keyed per user.
+  const tablePrefs = useTablePreferences(dashboardColumns);
+
+  const dashboardScope = tablePrefs.prefs.dashboardScope || DASHBOARD_SCOPES.ME;
+
+  const scopedTableData = useMemo(
+    () => applyDashboardScope(processedTableData, dashboardScope),
+    [processedTableData, dashboardScope]
+  );
+
+  const scopeAnalytics = useMemo(() => {
+    const isSample = scopedTableData.length < MIN_REAL_ROWS;
+    const rows = isSample ? buildSampleRows() : scopedTableData;
+    return computeAnalytics(rows);
+  }, [scopedTableData]);
+
+  const scopeInsight = useMemo(
+    () => buildScopeInsight(scopeAnalytics, dashboardScope, scopedTableData),
+    [scopeAnalytics, dashboardScope, scopedTableData]
+  );
+
+  const columnsProps = {
+    allColumns: dashboardColumns,
+    prefs: tablePrefs.prefs,
+    isCustomized: tablePrefs.isCustomized,
+    onToggleColumn: tablePrefs.toggleColumn,
+    onMoveColumn: tablePrefs.moveColumn,
+    onSetDensity: tablePrefs.setDensity,
+    onSetPinFirstColumn: tablePrefs.setPinFirstColumn,
+    onSetShowAnalytics: tablePrefs.setShowAnalytics,
+    onReset: tablePrefs.resetLayout,
+    onSaveView: (name) => tablePrefs.saveView(name, { filters, sortKey }),
+    onDeleteView: tablePrefs.deleteView,
+    onApplyView: (view) => {
+      tablePrefs.applyViewLayout(view);
+      if (view.filters) setFilters(view.filters);
+      if (view.sortKey) setSortKey(view.sortKey);
+    },
+  };
 
   const handleRowClick = useCallback(
     async (event) => {
@@ -508,14 +553,31 @@ const CasesTable = ({ tableScrollEnabled = true, tableContentRef, onPageChange }
 
   return (
     <div className="cases-table-container">
-      <TableActions
-        onSearch={handleSearch}
-        onFilter={handleFilter}
-        onSort={handleSort}
-        initialSearchTerm={searchTerm}
-        initialFilters={filters}
-        initialSortKey={sortKey}
-      />
+      <div className="cases-table-toolbar">
+        <div className="cases-table-toolbar-row">
+          {tablePrefs.prefs.showAnalytics !== false && (
+            <AnalyticsStrip
+              rows={scopedTableData}
+              sourceRows={processedTableData}
+              dashboardScope={dashboardScope}
+            />
+          )}
+          <TableActions
+            columnsProps={columnsProps}
+            onSearch={handleSearch}
+            onFilter={handleFilter}
+            onSort={handleSort}
+            initialSearchTerm={searchTerm}
+            initialFilters={filters}
+            initialSortKey={sortKey}
+          />
+        </div>
+        {tablePrefs.prefs.showAnalytics !== false && scopeInsight && (
+          <p className="cases-table-scope-insight" data-testid="dashboard-scope-insight">
+            {scopeInsight}
+          </p>
+        )}
+      </div>
 
       <div
         className={`cases-table-content ${!tableScrollEnabled ? "scroll-disabled" : ""}`}
@@ -547,8 +609,10 @@ const CasesTable = ({ tableScrollEnabled = true, tableContentRef, onPageChange }
         ) : (
           <>
             <Table
-              columns={dashboardColumns}
-              data={processedTableData}
+              columns={tablePrefs.visibleColumns}
+              density={tablePrefs.prefs.density}
+              pinFirstColumn={tablePrefs.prefs.pinFirstColumn}
+              data={scopedTableData}
               onRowClick={handleRowClick}
             />
 

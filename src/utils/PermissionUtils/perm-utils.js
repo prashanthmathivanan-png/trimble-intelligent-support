@@ -47,6 +47,13 @@ export const fetchUserPermissions = async () => {
       permissionCache = {
         roles: response.data.roles,
         accountId: response.data.accountId,
+        accountName:
+          response.data.accountName ||
+          response.data.name ||
+          response.data.organizationName ||
+          null,
+        accountLogoUrl:
+          response.data.accountLogoUrl || response.data.logoUrl || response.data.logo || null,
         fetchedAt: Date.now(),
       };
 
@@ -76,6 +83,20 @@ export const getUserRoles = () => {
  */
 export const getUserAccountId = () => {
   return permissionCache?.accountId || null;
+};
+
+/**
+ * @returns {string|null} Human-readable account name when provided by accounts-and-roles.
+ */
+export const getAccountDisplayName = () => {
+  return permissionCache?.accountName || null;
+};
+
+/**
+ * @returns {string|null} Account logo URL when provided by accounts-and-roles.
+ */
+export const getAccountLogoUrl = () => {
+  return permissionCache?.accountLogoUrl || null;
 };
 
 /**

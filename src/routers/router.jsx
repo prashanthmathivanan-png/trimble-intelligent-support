@@ -7,6 +7,7 @@ import LogoutPage from "../auth/LogoutPage/logoutPage";
 import Unauthorized from "../views/Unauthorized/Unauthorized";
 import CaseCreationRoute from "../views/CaseCreation/CaseCreationRoute";
 import TicketView from "../views/TicketView/TicketView";
+import AnalyticsPage from "../views/Analytics/AnalyticsPage";
 import ErrorFallback from "../components/common/ErrorBoundary/ErrorFallback";
 
 const router = createBrowserRouter([
@@ -23,6 +24,14 @@ const router = createBrowserRouter([
         element: (
           <AuthGuard>
             <HomePage />
+          </AuthGuard>
+        ),
+      },
+      {
+        path: "/analytics",
+        element: (
+          <AuthGuard>
+            <AnalyticsPage />
           </AuthGuard>
         ),
       },

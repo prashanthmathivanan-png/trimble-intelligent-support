@@ -1,6 +1,8 @@
-import React, { useRef, useEffect, useState, useCallback } from "react";
+import React, { useRef, useEffect, useState, useCallback, useMemo } from "react";
 import { jwtDecode } from "jwt-decode";
 import FingerprintNavbar from "../../../assets/Fingerprint - Navbar.svg";
+import demoUserPhoto from "../../../assets/demo-user-photo.png";
+import demoCompanyLogo from "../../../assets/demo-trimble-globe-logo.png";
 import "./Navbar.css";
 import { getItem } from "../../../utils/StorageUtil/storage-utils";
 import { useNavigate } from "react-router-dom";
@@ -13,6 +15,10 @@ import { useNotifications } from "../../../providers/useNotifications";
 import NotificationPopup from "./components/NotificationPopup/NotificationPopup";
 import faqPdfUrl from "../../../assets/documents/FAQ - Warranty Claims in Trimble Intelligent Support_06152026.pdf";
 import { getInitials } from "../../../utils/StringUtils/stringUtils";
+import { dashboardColumns } from "../../../views/HomePage/components/Dashboard/data/dashboardColumns";
+import { useTablePreferences } from "../../../views/HomePage/components/Dashboard/hooks/useTablePreferences";
+import { DASHBOARD_SCOPES } from "../../../views/HomePage/components/Dashboard/utils/dashboardScopeUtils";
+import { useAccountDisplay } from "../../../hooks/useAccountDisplay/useAccountDisplay";
 
 const FAQ_PDF_FILENAME = "FAQ - Warranty Claims in Trimble Intelligent Support_06152026.pdf";
 const TRAINING_URL =
@@ -31,7 +37,7 @@ const buildUserCard = () => {
       return {
         name: fullName,
         email: decoded.email,
-        avatarSrc: decoded.picture,
+        avatarSrc: decoded.picture || demoUserPhoto,
         avatarAlt: decoded.given_name,
         initials: getInitials(fullName),
       };
@@ -44,10 +50,14 @@ const buildUserCard = () => {
 
 const Navbar = () => {
   const navbarRef = useRef(null);
-  const [userCard] = useState(buildUserCard);
+  const wrapperRef = useRef(null);
+  const [baseUserCard] = useState(buildUserCard);
   const [notificationsMenuOpen, setNotificationsMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const tablePrefs = useTablePreferences(dashboardColumns);
+  const { companyName, companyLogoUrl, companyFallbackLabel } = useAccountDisplay();
+  const dashboardScope = tablePrefs.prefs.dashboardScope || DASHBOARD_SCOPES.ME;
   const {
     getBadgeText,
     getBadgeCount,
@@ -57,6 +67,20 @@ const Navbar = () => {
     isInitialized,
     setNotificationPopupOpen,
   } = useNotifications();
+
+  const companyLabel = companyName || companyFallbackLabel;
+
+  const userCard = useMemo(() => {
+    if (dashboardScope === DASHBOARD_SCOPES.COMPANY) {
+      return {
+        ...baseUserCard,
+        avatarSrc: companyLogoUrl || demoCompanyLogo,
+        avatarAlt: companyLabel,
+        initials: getInitials(companyLabel),
+      };
+    }
+    return baseUserCard;
+  }, [baseUserCard, companyLabel, companyLogoUrl, dashboardScope]);
 
   // Standard visibility settings for navbar elements
   const visibility = {
@@ -110,6 +134,14 @@ const Navbar = () => {
     setUserMenuOpen(event.detail);
   }, []);
 
+  const handleScopeSelect = useCallback(
+    (scope) => {
+      tablePrefs.setDashboardScope(scope);
+      setUserMenuOpen(false);
+    },
+    [tablePrefs]
+  );
+
   const handleTrainingClick = useCallback(() => {
     window.open(TRAINING_URL, "_blank", "noopener,noreferrer");
   }, []);
@@ -133,6 +165,23 @@ const Navbar = () => {
   const badgeCount = isInitialized && getBadgeCount ? getBadgeCount() : 0;
   const popupData = isInitialized && getPopupData ? getPopupData() : [];
 
+  useEffect(() => {
+    if (!wrapperRef.current) return;
+    wrapperRef.current.dataset.dashboardScope = dashboardScope;
+  }, [dashboardScope]);
+
+  useEffect(() => {
+    const navbar = navbarRef.current;
+    if (!navbar) return;
+    const userButton = navbar.querySelector(".user-button");
+    if (userButton) {
+      userButton.dataset.dashboardScope = dashboardScope;
+      userButton.dataset.hasCompanyLogo =
+        companyLogoUrl || dashboardScope === DASHBOARD_SCOPES.COMPANY ? "true" : "false";
+      userButton.classList.toggle("scope-company", dashboardScope === DASHBOARD_SCOPES.COMPANY);
+    }
+  }, [dashboardScope, companyLogoUrl, userCard]);
+
   // Close notification popup when tab becomes hidden
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -148,7 +197,7 @@ const Navbar = () => {
   }, [notificationsMenuOpen, handlePopupClose]);
 
   return (
-    <div className="navbar-wrapper">
+    <div className="navbar-wrapper" ref={wrapperRef}>
       <img
         src={FingerprintNavbar}
         alt="Fingerprint Pattern Background"
@@ -178,7 +227,11 @@ const Navbar = () => {
           {userCard.name && (
             <div className="dropdown-user-header">
               {userCard.avatarSrc ? (
-                <div className="dropdown-user-avatar">
+                <div
+                  className={`dropdown-user-avatar${
+                    dashboardScope === DASHBOARD_SCOPES.COMPANY ? " dropdown-user-avatar--company" : ""
+                  }`}
+                >
                   <img
                     src={userCard.avatarSrc}
                     alt={userCard.name}
@@ -204,6 +257,42 @@ const Navbar = () => {
               </div>
             </div>
           )}
+          <div className="dropdown-divider" />
+          <div className="dropdown-scope-section" data-testid="navbar-scope-section">
+            <ModusWcTypography className="dropdown-scope-label">Viewing</ModusWcTypography>
+            <button
+              type="button"
+              className="dropdown-item dropdown-scope-item"
+              role="menuitemradio"
+              aria-checked={dashboardScope === DASHBOARD_SCOPES.ME}
+              data-testid="navbar-scope-me"
+              onClick={() => handleScopeSelect(DASHBOARD_SCOPES.ME)}
+            >
+              <ModusWcTypography>My cases</ModusWcTypography>
+              <span
+                className={`dropdown-scope-indicator ${
+                  dashboardScope === DASHBOARD_SCOPES.ME ? "is-active" : ""
+                }`.trim()}
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              type="button"
+              className="dropdown-item dropdown-scope-item"
+              role="menuitemradio"
+              aria-checked={dashboardScope === DASHBOARD_SCOPES.COMPANY}
+              data-testid="navbar-scope-company"
+              onClick={() => handleScopeSelect(DASHBOARD_SCOPES.COMPANY)}
+            >
+              <ModusWcTypography>{companyLabel}</ModusWcTypography>
+              <span
+                className={`dropdown-scope-indicator ${
+                  dashboardScope === DASHBOARD_SCOPES.COMPANY ? "is-active" : ""
+                }`.trim()}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
           <div className="dropdown-divider" />
           <button
             className="dropdown-item"

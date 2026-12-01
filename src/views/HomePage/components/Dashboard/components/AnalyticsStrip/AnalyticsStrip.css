@@ -1,0 +1,32 @@
+.analytics-strip {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.625rem 1rem;
+  background: #fff;
+  border: 1px solid #e0e1e9;
+  border-radius: 0.5rem;
+  animation: analytics-strip-in 0.35s ease-out;
+}
+@keyframes analytics-strip-in { from { opacity: 0; transform: translateY(-6px); } }
+
+/* Type scale follows the app's Typography enum: 20/600 title, 14/600 label, 12/400 helper. */
+.analytics-kpi { flex: 1 1 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; padding-left: 1.25rem; border-left: 1px solid #e9eaf0; }
+.analytics-kpi-value { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; color: #171c1e; }
+.analytics-kpi-label { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; color: #171c1e; white-space: nowrap; }
+.analytics-kpi-hint { font-size: 0.75rem; line-height: 1rem; color: #6a6e79; white-space: nowrap; }
+.analytics-kpi--trend .up { color: #006638; }
+.analytics-kpi--trend .down { color: #ab1f26; }
+.analytics-kpi--danger .analytics-kpi-value { color: #ab1f26; }
+.analytics-kpi--success .analytics-kpi-value { color: #006638; }
+
+.analytics-strip-more { flex: 0 0 auto; padding-left: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+.analytics-sample-chip { font-size: 0.6875rem; font-weight: 600; padding: 0.125rem 0.5rem; border-radius: 999px; background: #fff3d6; color: #8a5a00; white-space: nowrap; }
+
+@media (max-width: 1500px) { .analytics-kpi--trend { display: none; } }
+@media (max-width: 1250px) { .analytics-kpi-hint { display: none; } }
+
+.analytics-strip-donut { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.analytics-kpi--trend svg { max-width: 100%; }

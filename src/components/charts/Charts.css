@@ -1,0 +1,8 @@
+.hbars { display: flex; flex-direction: column; gap: 0.6rem; }
+.hbars-row { display: grid; grid-template-columns: 9rem 1fr 2rem; align-items: center; gap: 0.75rem; font-size: 0.8125rem; }
+.hbars-label { color: #252a2e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbars-track { height: 0.625rem; background: #f1f1f6; border-radius: 999px; overflow: hidden; }
+.hbars-fill { height: 100%; border-radius: 999px; transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.hbars-stack-inner { display: flex; height: 100%; border-radius: 999px; overflow: hidden; transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.hbars-value { text-align: right; font-weight: 600; color: #252a2e; }
+.hbars-empty { color: #6a6e79; font-size: 0.8125rem; }

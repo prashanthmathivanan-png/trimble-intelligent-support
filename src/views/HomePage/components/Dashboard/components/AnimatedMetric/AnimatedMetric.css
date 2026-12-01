@@ -1,0 +1,21 @@
+.animated-metric {
+  display: inline-block;
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.animated-metric--pulse {
+  animation: metric-pop 0.32s ease;
+}
+
+@keyframes metric-pop {
+  0% {
+    opacity: 0.55;
+    transform: translateY(4px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

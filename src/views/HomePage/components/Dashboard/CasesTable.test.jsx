@@ -1313,4 +1313,17 @@ describe("CasesTable - Notification-driven refresh", () => {
 
     expect(mockTrackSubmittingDraft).toHaveBeenCalledWith("DRAFT-HIDDEN");
   });
+
+  it("renders dashboard scope insight without toolbar switcher", () => {
+    render(
+      <BrowserRouter>
+        <NotificationProvider>
+          <CasesTable />
+        </NotificationProvider>
+      </BrowserRouter>
+    );
+
+    expect(screen.queryByTestId("dashboard-scope-switcher")).not.toBeInTheDocument();
+    expect(screen.getByTestId("dashboard-scope-insight")).toBeInTheDocument();
+  });
 });

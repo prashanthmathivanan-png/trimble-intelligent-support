@@ -127,6 +127,32 @@ modus-wc-navbar .user.visible modus-wc-card {
   object-fit: cover;
 }
 
+.dropdown-user-avatar--company {
+  background-color: #fff;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.dropdown-user-avatar--company .dropdown-avatar-img {
+  object-fit: contain;
+}
+
+modus-wc-navbar .user-button.scope-company .user-avatar,
+modus-wc-navbar .user-button.scope-company img,
+modus-wc-navbar .user-button.scope-company modus-wc-avatar {
+  background-color: #fff;
+}
+
+modus-wc-navbar .user-button.scope-company img {
+  object-fit: contain;
+  padding: 15%;
+  box-sizing: border-box;
+}
+
+modus-wc-navbar .user-button:not(.scope-company) img {
+  object-fit: cover;
+}
+
 .dropdown-user-info {
   min-width: 0;
 }
@@ -177,6 +203,65 @@ modus-wc-navbar .user.visible modus-wc-card {
   height: 1px;
   background-color: #e0e1e9;
   margin: 0;
+}
+
+.dropdown-scope-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.dropdown-scope-label {
+  display: block;
+  padding: 8px 16px 0;
+  font-size: 11px;
+  line-height: 1rem;
+  color: #6a6e79;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.dropdown-scope-item {
+  gap: 12px;
+}
+
+.dropdown-scope-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid #c4c6d4;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.dropdown-scope-indicator.is-active {
+  border-color: #0063a3;
+  background-color: #0063a3;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.navbar-wrapper[data-dashboard-scope="company"]
+  modus-wc-navbar
+  .user-button:not([data-has-company-logo="true"])
+  modus-wc-icon {
+  opacity: 1;
+}
+
+modus-wc-navbar .user-button .user-avatar,
+modus-wc-navbar .user-button img,
+modus-wc-navbar .user-button modus-wc-avatar {
+  transition: opacity 0.28s ease;
+}
+
+.navbar-wrapper[data-dashboard-scope="company"]
+  modus-wc-navbar
+  .user-button:not([data-has-company-logo="true"])
+  .user-avatar {
+  background-color: #e7eff3;
+  color: #0063a3;
 }
 
 .notification-badge {
